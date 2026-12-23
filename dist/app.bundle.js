@@ -1444,15 +1444,24 @@ function runPreAnalysisLSA(project) {
   }
 
   // 3b. Horizontal EDM Distance Observations
-  for (const leg of topology.structuralLegs) {
-    if (leg.edmMode === "none") continue;
+  // Covers chain/cross-tie structural legs (reciprocal or one-way) AND any Reference Object (RO)
+  // sightline whose EDM mode has been explicitly enabled. An RO is never an occupied setup, so a
+  // reciprocal setting degrades safely to a single one-way shot from the non-RO anchor to the RO.
+  // When both marks are strictly fixed this is a redundant check observation (zero design row);
+  // when the anchor or RO is a weighted (unknown) control station it constrains those coordinates.
+  for (const leg of topology.activeLegs) {
+    if (!leg.edmMode || leg.edmMode === "none") continue;
     const stnA = stnMap.get(leg.from);
     const stnB = stnMap.get(leg.to);
-    const geomAB = inverseBearingDistance(stnA, stnB);
     const mode = leg.edmMode || "reciprocal";
+    const isRoLeg = stnA.role === "ro" || stnB.role === "ro" || leg.type === "ro_sight";
 
     const pairs = [];
-    if (mode === "reciprocal") {
+    if (isRoLeg) {
+      const anchor = stnA.role === "ro" ? stnB : stnA;
+      const roStn = anchor === stnA ? stnB : stnA;
+      pairs.push([anchor, roStn]);
+    } else if (mode === "reciprocal") {
       if (occupiedSet.has(stnA.id) || !occupiedSet.has(stnB.id)) pairs.push([stnA, stnB]);
       if (occupiedSet.has(stnB.id)) pairs.push([stnB, stnA]);
       if (pairs.length === 0) pairs.push([stnA, stnB]);

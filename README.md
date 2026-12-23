@@ -2,14 +2,21 @@
 
 A zero-dependency browser application (**HTML5, CSS3, Vanilla JavaScript**) for land surveying traverse layout design, stochastic error-budget modeling, and real-time **A-Priori Least Squares Adjustment (LSA)** pre-analysis on the **Hong Kong 1980 Grid (EPSG:2326)**.
 
+🚀 **Live Web App (GitHub Pages):** <https://fantasticully.github.io/Traverse-Pre-Analysis-HK/>
+
+[![Verify Build & Deploy GitHub Pages](https://github.com/Fantasticully/Traverse-Pre-Analysis-HK/actions/workflows/pages.yml/badge.svg)](https://github.com/Fantasticully/Traverse-Pre-Analysis-HK/actions/workflows/pages.yml)
+
 ---
 
 ## Quick Start
 
-### Option 1 — Single-File Portable Standalone HTML (Zero Setup)
+### Option 1 — Launch the Hosted Web App (GitHub Pages)
+Open **<https://fantasticully.github.io/Traverse-Pre-Analysis-HK/>** in any modern browser — nothing to install. Live SMO geodetic control stations and HK LandsD map tiles stream automatically when online, with local IndexedDB caching for offline use.
+
+### Option 2 — Single-File Portable Standalone HTML (Zero Setup)
 Double-click **`traverse_pre_analysis_standalone.html`** directly in any modern browser (Chrome, Edge, Safari, Firefox). All styles, geodetic math engines, and API configurations are embedded in a single self-contained file.
 
-### Option 2 — Direct Local `index.html` or Static Web Server / GitHub Pages
+### Option 3 — Direct Local `index.html` or Static Web Server
 * You can open **`index.html`** directly in your browser (`dist/app.bundle.js` works over `file://` without ES-module CORS blocks), **or**
 * Serve over HTTP for live `config/api-registry.json` hot-reloading:
   ```bash
@@ -35,6 +42,7 @@ Double-click **`traverse_pre_analysis_standalone.html`** directly in any modern 
 
 3. **Rigorous A-Priori LSA & Stochastic Error Budget Engine**
    * Uses the **Horizontal Direction Model** ($N = A^T P A$) with per-setup orientation unknowns ($z_i$), handling closed link traverses, closed loops, braced networks, multi-RO origin checks, and hanging traverses.
+   * Forms horizontal **EDM distance observations** for every chain leg and cross-tie (`edmMode: reciprocal` or `single`), plus any Reference Object (RO) sightline where EDM is explicitly enabled (one-way, anchor → RO). EDM distances are essential to fix network scale and drive the predicted linear misclosure.
    * Separates round-reducible pointing/EDM noise from setup-fixed centering error, including exact setup-centering ray covariance:
      $$\text{Cov}(D_{ij}, D_{ik}) = \sigma_{c,\text{inst},i}^2 \frac{\cos(\alpha_{ij} - \alpha_{ik})}{S_{ij} S_{ik}}$$
    * Draws **95% 2D confidence** ($k = \sqrt{\chi^2_{2,0.95}} \approx 2.448$) or **1σ** absolute and relative error ellipses with a live exaggeration slider (`100×` to `5000×`).
