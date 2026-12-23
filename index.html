@@ -42,6 +42,7 @@
       <button id="btn-sync-smo" class="btn-xs" title="Force real-time refresh from SMO CSDI Geodetic Server">↻ Sync SMO</button>
       <button id="btn-open-api-modal" class="btn-xs" title="Inspect & configure live LandsD / SMO APIs">APIs</button>
       <button id="btn-open-guide-modal" class="btn-xs btn-guide-pill" title="Open Traverse Design User Guide & Parameter Reference">? Guide</button>
+      <button id="btn-toggle-bearing-dist" class="btn-xs btn-layer-toggle" type="button" aria-pressed="true" title="Show / Hide Bearing &amp; Distance labels on map legs">📐 WCB &amp; Dist</button>
       <button id="btn-undo" class="btn-xs" title="Undo (Ctrl/Cmd+Z)">↶</button>
       <button id="btn-redo" class="btn-xs" title="Redo (Ctrl/Cmd+Shift+Z)">↷</button>
       <button id="btn-zoom-fit" class="btn-xs" title="Zoom to Fit Traverse">⛶ Fit</button>
@@ -351,7 +352,7 @@
 
           <!-- Visual Overlay Layer Pills -->
           <div class="canvas-layers-bar">
-            <button type="button" class="layer-pill active" data-layer-toggle="showBearingsDistances">WCB & Dist</button>
+            <button type="button" class="layer-pill active" data-layer-toggle="showBearingsDistances" title="Toggle Bearing & Distance labels on map legs">📐 WCB & Dist</button>
             <button type="button" class="layer-pill" data-layer-toggle="showDeflections">Deflections</button>
             <button type="button" class="layer-pill active" data-layer-toggle="showAbsEllipses">Abs Ellipses</button>
             <button type="button" class="layer-pill active" data-layer-toggle="showRelEllipses">Rel Ellipses</button>
@@ -672,7 +673,7 @@
               <br>3. Right-click any station (or tap <strong>⚙ Station Options</strong> on mobile/tablet) and choose <strong>✂ Disconnect Link ↔ [Neighbor]</strong> or <strong>✂ Disconnect All Links</strong>.
             </li>
             <li><strong>Reconnecting Stations:</strong> Use <strong>+ Add Chain Stn</strong> (click Station A then Station B for a primary traverse leg) or <strong>↔ Cross-Tie</strong> (for a braced network tie).</li>
-            <li><strong>Desktop Shortcuts:</strong> <code>Mouse Wheel</code> (or on-map <code>+</code> / <code>−</code>) to zoom · <code>Drag Empty Map</code> or <code>Space + Drag</code> to pan · <code>Right-Click</code> station or leg for role/EDM/forced-centering menu · <code>Ctrl/Cmd + Z</code> to Undo · <code>Esc</code> to cancel active tool.</li>
+            <li><strong>Desktop Shortcuts:</strong> <code>Mouse Wheel</code> (or on-map <code>+</code> / <code>−</code>) to zoom · <code>Drag Empty Map</code> or <code>Space + Drag</code> to pan · <code>Right-Click</code> station or leg for role/EDM/forced-centering menu · <strong>📐 WCB &amp; Dist</strong> header button (or the matching canvas pill) to show/hide leg bearing &amp; distance labels · <code>Ctrl/Cmd + Z</code> to Undo · <code>Esc</code> to cancel active tool.</li>
             <li><strong>Mobile &amp; Tablet Touch:</strong> <code>2-Finger Pinch</code> to zoom/pan · <code>1-Finger Drag</code> to move unlocked stations or pan map · <code>Long-Press (0.5 s)</code> or tap <code>⚙ Station / Leg Options</code> to edit roles or disconnect links · Use the bottom 4-tab bar (<code>🗺 Map</code>, <code>⚙ Setup</code>, <code>📊 Analysis</code>, <code>📋 Stations / SMO</code>) to switch panels.</li>
           </ul>
         </div>

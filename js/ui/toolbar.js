@@ -38,6 +38,29 @@ export function initToolbar(canvasWorkspace, openApiModalFn, showToast) {
     tplSelect.value = "";
   });
 
+  // 2b. Bearing & Distance label toggle (mirrors the canvas "WCB & Dist" pill; both share one state flag)
+  const bearingDistBtn = document.getElementById("btn-toggle-bearing-dist");
+  const syncBearingDistBtn = (state) => {
+    if (!bearingDistBtn) return;
+    const on = state.project.layers?.showBearingsDistances !== false;
+    bearingDistBtn.classList.toggle("active", on);
+    bearingDistBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    bearingDistBtn.textContent = on ? "📐 WCB & Dist" : "📐 WCB & Dist Off";
+    bearingDistBtn.title = on
+      ? "Hide bearing & distance labels on map legs"
+      : "Show bearing & distance labels on map legs";
+  };
+  if (bearingDistBtn) {
+    bearingDistBtn.addEventListener("click", () => {
+      store.updateProject(
+        (p) => {
+          p.layers.showBearingsDistances = p.layers.showBearingsDistances === false;
+        },
+        { recordUndo: false, computeAdvisor: false, reason: "layer_toggle" }
+      );
+    });
+  }
+
   // 3. Control Source Mode Switcher (Hybrid / SMO / Self-Established)
   const modeButtons = document.querySelectorAll("[data-source-mode]");
   modeButtons.forEach((btn) => {
@@ -318,6 +341,7 @@ export function initToolbar(canvasWorkspace, openApiModalFn, showToast) {
       const k = b.dataset.layerToggle;
       b.classList.toggle("active", state.project.layers?.[k] !== false);
     });
+    syncBearingDistBtn(state);
 
     // Show/hide touch helper pills on map (Options button when entity selected; Finish Polygon when sketching obstacle)
     const ctxBtn = document.getElementById("btn-map-context");

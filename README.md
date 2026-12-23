@@ -26,7 +26,7 @@ Double-click **`traverse_pre_analysis_standalone.html`** directly in any modern 
    * Click-to-place (or tap on mobile/tablet) chain stations, braced cross-ties, Reference Objects (ROs), and building/keep-out **Obstacle Polygons** with automatic **Line-of-Sight (LOS)** blockage checks.
    * On-map **`+` / `−` / `⛶` zoom controls**, **`📍 Load SMO Here`** force-load button, and full **mobile & tablet multi-touch gestures** (2-finger pinch-zoom, 1-finger drag/pan, long-press / `⚙ Station Options` menu, and a 4-pane mobile bottom navigation bar).
    * Drag stations in real time and right-click any station or leg to assign roles (`Fixed Control`, `Weighted Control`, `Reference Object (RO)`, `New Traverse Station`), per-station **Forced Centering**, or coordinate locking.
-   * Live Whole Circle Bearings (`DDD° MM' SS"`), horizontal distances, and deflection angles rendered directly on the canvas.
+   * Live Whole Circle Bearings (`DDD° MM' SS"`), horizontal distances, and deflection angles rendered directly on the canvas, with a header **📐 WCB & Dist** button (and the matching canvas pill) to hide or show these leg labels and keep a busy map uncluttered.
 
 2. **SMO Geodetic Section Control vs. Self-Established Control**
    * Switch seamlessly between **Hybrid (SMO + Self)**, **SMO Geodetic**, and **Self-Established** control modes.
