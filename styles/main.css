@@ -275,13 +275,6 @@ html, body {
   background: #0369a1 !important;
 }
 
-/* Header toggle button (Bearing & Distance labels) — shares .active state with the canvas pill */
-.btn-layer-toggle.active {
-  background: rgba(2, 132, 199, 0.26) !important;
-  border-color: var(--accent) !important;
-  color: #e0f2fe !important;
-}
-
 .danger {
   color: #fca5a5 !important;
 }
