@@ -455,7 +455,7 @@ function renderSmoCatalogTable(container, smoCatalog, filterUpper, canvasWorkspa
           .map(
             (r) => `
           <tr>
-            <td><span class="badge badge-smo">${r.layerType === "smo_trig" ? "TRIG" : r.isUsm ? "USM" : r.layerType === "smo_bm" ? "BM" : "TRAV"}</span></td>
+            <td><span class="badge badge-smo">${r.layerType === "smo_trig" ? "TRIG" : r.layerType === "smo_levelled_usm" ? "L-USM" : r.isUsm ? "USM" : r.layerType === "smo_bm" ? "BM" : "TRAV"}</span></td>
             <td class="mono"><strong>${r.stnNo}</strong></td>
             <td>${r.stnName ? `<strong>${r.stnName}</strong> · ` : ""}${r.locality || "—"}</td>
             <td>${r.monuType || "—"}</td>

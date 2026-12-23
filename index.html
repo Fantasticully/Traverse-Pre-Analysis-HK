@@ -75,7 +75,7 @@
           <strong>How Step 1 Works:</strong>
           <ul>
             <li><strong>Background Layer:</strong> Choose live <em>HK LandsD Topographic Map</em> or <em>Aerial Imagery</em> to trace around real buildings, or upload &amp; <em>2-Pt Georeference</em> a CAD site plan.</li>
-            <li><strong>SMO Overlays:</strong> Displays official LandsD SMO <strong>Trigs (Red ▲)</strong>, <strong>Traverse / USMs (Aqua □)</strong>, and <strong>Bench Marks (Magenta ◇)</strong>. Tap any marker to adopt it as a Control Station or RO.</li>
+            <li><strong>SMO Overlays:</strong> Displays official LandsD SMO <strong>Trigs (Red ▲)</strong>, <strong>Traverse / USMs (Aqua □)</strong>, <strong>Levelled USMs (Mint-Green ◈)</strong>, and <strong>Bench Marks (Magenta ◇)</strong> as separate layers. Tap any marker to adopt it as a Control Station or RO.</li>
             <li><strong>Missing marks after panning?</strong> Tap <em>📍 Load SMO Here</em> on the map or <em>🌐 Load All HK SMO</em> below.</li>
           </ul>
         </div>
@@ -113,7 +113,8 @@
           <label>SMO Geodetic Section Control Overlays</label>
           <label class="chk-row"><input id="smo-trig-chk" type="checkbox" checked /> ▲ SMO Trigonometrical Stations</label>
           <label class="chk-row"><input id="smo-trav-chk" type="checkbox" checked /> □ SMO Traverse Stations &amp; USMs</label>
-          <label class="chk-row"><input id="smo-bm-chk" type="checkbox" checked /> ◇ SMO Bench Marks &amp; Levelled USMs</label>
+          <label class="chk-row"><input id="smo-lvl-usm-chk" type="checkbox" checked /> ◈ SMO Levelled USMs</label>
+          <label class="chk-row"><input id="smo-bm-chk" type="checkbox" checked /> ◇ SMO Bench Marks (BM)</label>
           <div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:6px;">
             <button id="btn-load-all-hk-smo" class="btn-xs btn-primary" type="button" title="Download all ~5,500 SMO Trig & Traverse stations across all 18 HK districts">🌐 Load All HK SMO</button>
             <button id="btn-upload-site-img" class="btn-xs" type="button">🖼 Upload Site Plan</button>
@@ -561,7 +562,7 @@
           <ol class="guide-steps-list">
             <li>
               <strong>Select Map &amp; Control Source Mode (Top Bar &amp; Step 1):</strong>
-              Use <em>Hybrid (SMO + Self)</em> or <em>SMO Geodetic</em> to view official Hong Kong SMO Trigs (<span style="color:#ff2a55">Red ▲</span>), USMs/Traverse marks (<span style="color:#00e5ff">Aqua □</span>), and Bench Marks (<span style="color:#d946ef">Magenta ◇</span>) over live LandsD maps. Pan to your site and tap <strong>📍 Load SMO Here</strong> if needed, or switch to <em>Self-Established</em> for local site grids.
+              Use <em>Hybrid (SMO + Self)</em> or <em>SMO Geodetic</em> to view official Hong Kong SMO Trigs (<span style="color:#ff2a55">Red ▲</span>), USMs/Traverse marks (<span style="color:#00e5ff">Aqua □</span>), Levelled USMs (<span style="color:#00ffa3">Mint-Green ◈</span>), and Bench Marks (<span style="color:#d946ef">Magenta ◇</span>) over live LandsD maps. Pan to your site and tap <strong>📍 Load SMO Here</strong> if needed, or switch to <em>Self-Established</em> for local site grids.
             </li>
             <li>
               <strong>Define START &amp; CLOSING Stations + ROs (Step 3):</strong>

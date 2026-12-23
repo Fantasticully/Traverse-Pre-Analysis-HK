@@ -1875,7 +1875,7 @@ select:focus {
           <strong>How Step 1 Works:</strong>
           <ul>
             <li><strong>Background Layer:</strong> Choose live <em>HK LandsD Topographic Map</em> or <em>Aerial Imagery</em> to trace around real buildings, or upload &amp; <em>2-Pt Georeference</em> a CAD site plan.</li>
-            <li><strong>SMO Overlays:</strong> Displays official LandsD SMO <strong>Trigs (Red ▲)</strong>, <strong>Traverse / USMs (Aqua □)</strong>, and <strong>Bench Marks (Magenta ◇)</strong>. Tap any marker to adopt it as a Control Station or RO.</li>
+            <li><strong>SMO Overlays:</strong> Displays official LandsD SMO <strong>Trigs (Red ▲)</strong>, <strong>Traverse / USMs (Aqua □)</strong>, <strong>Levelled USMs (Mint-Green ◈)</strong>, and <strong>Bench Marks (Magenta ◇)</strong> as separate layers. Tap any marker to adopt it as a Control Station or RO.</li>
             <li><strong>Missing marks after panning?</strong> Tap <em>📍 Load SMO Here</em> on the map or <em>🌐 Load All HK SMO</em> below.</li>
           </ul>
         </div>
@@ -1913,7 +1913,8 @@ select:focus {
           <label>SMO Geodetic Section Control Overlays</label>
           <label class="chk-row"><input id="smo-trig-chk" type="checkbox" checked /> ▲ SMO Trigonometrical Stations</label>
           <label class="chk-row"><input id="smo-trav-chk" type="checkbox" checked /> □ SMO Traverse Stations &amp; USMs</label>
-          <label class="chk-row"><input id="smo-bm-chk" type="checkbox" checked /> ◇ SMO Bench Marks &amp; Levelled USMs</label>
+          <label class="chk-row"><input id="smo-lvl-usm-chk" type="checkbox" checked /> ◈ SMO Levelled USMs</label>
+          <label class="chk-row"><input id="smo-bm-chk" type="checkbox" checked /> ◇ SMO Bench Marks (BM)</label>
           <div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:6px;">
             <button id="btn-load-all-hk-smo" class="btn-xs btn-primary" type="button" title="Download all ~5,500 SMO Trig & Traverse stations across all 18 HK districts">🌐 Load All HK SMO</button>
             <button id="btn-upload-site-img" class="btn-xs" type="button">🖼 Upload Site Plan</button>
@@ -2361,7 +2362,7 @@ select:focus {
           <ol class="guide-steps-list">
             <li>
               <strong>Select Map &amp; Control Source Mode (Top Bar &amp; Step 1):</strong>
-              Use <em>Hybrid (SMO + Self)</em> or <em>SMO Geodetic</em> to view official Hong Kong SMO Trigs (<span style="color:#ff2a55">Red ▲</span>), USMs/Traverse marks (<span style="color:#00e5ff">Aqua □</span>), and Bench Marks (<span style="color:#d946ef">Magenta ◇</span>) over live LandsD maps. Pan to your site and tap <strong>📍 Load SMO Here</strong> if needed, or switch to <em>Self-Established</em> for local site grids.
+              Use <em>Hybrid (SMO + Self)</em> or <em>SMO Geodetic</em> to view official Hong Kong SMO Trigs (<span style="color:#ff2a55">Red ▲</span>), USMs/Traverse marks (<span style="color:#00e5ff">Aqua □</span>), Levelled USMs (<span style="color:#00ffa3">Mint-Green ◈</span>), and Bench Marks (<span style="color:#d946ef">Magenta ◇</span>) over live LandsD maps. Pan to your site and tap <strong>📍 Load SMO Here</strong> if needed, or switch to <em>Self-Established</em> for local site grids.
             </li>
             <li>
               <strong>Define START &amp; CLOSING Stations + ROs (Step 3):</strong>
@@ -2659,6 +2660,19 @@ const SEED_SMO_STATIONS = [
     isSeed: true
   },
   {
+    smoKey: "traverse:1104.03",
+    layerType: "smo_traverse",
+    stnNo: "1104.03",
+    stnName: "TSM 1104.03",
+    locality: "SALISBURY ROAD / NATHAN ROAD",
+    monuType: "PICKET BOX (MAIN TRAVERSE)",
+    E: 835718.32,
+    N: 817268.4,
+    hkpd: 4.65,
+    suggestedSigmaMm: 5.0,
+    isSeed: true
+  },
+  {
     smoKey: "traverse:1104.08",
     layerType: "smo_traverse",
     stnNo: "1104.08",
@@ -2668,6 +2682,33 @@ const SEED_SMO_STATIONS = [
     E: 835886.105,
     N: 817582.44,
     hkpd: 6.18,
+    suggestedSigmaMm: 5.0,
+    isSeed: true
+  },
+  {
+    smoKey: "traverse:1104.09",
+    layerType: "smo_traverse",
+    stnNo: "1104.09",
+    stnName: "TSM 1104.09",
+    locality: "CHATHAM ROAD SOUTH / CAMERON ROAD",
+    monuType: "PICKET BOX (MAIN TRAVERSE)",
+    E: 835918.42,
+    N: 817708.85,
+    hkpd: 6.45,
+    suggestedSigmaMm: 5.0,
+    isSeed: true
+  },
+  {
+    smoKey: "traverse:4077.02",
+    layerType: "smo_traverse",
+    isUsm: true,
+    stnNo: "4077.02",
+    stnName: "USM 4077.02",
+    locality: "MODY ROAD EAST / CHATHAM ROAD SOUTH",
+    monuType: "USM",
+    E: 836010.85,
+    N: 817614.2,
+    hkpd: 5.92,
     suggestedSigmaMm: 5.0,
     isSeed: true
   },
@@ -2695,6 +2736,22 @@ const SEED_SMO_STATIONS = [
     N: 817435.75,
     hkpd: 6.94,
     suggestedSigmaMm: 8.0,
+    isSeed: true
+  },
+  {
+    smoKey: "lvl_usm:201088",
+    layerType: "smo_levelled_usm",
+    isUsm: true,
+    stnNo: "201088",
+    stnName: "L-USM 201088",
+    locality: "CHATHAM ROAD SOUTH FOOTWAY",
+    monuType: "USM",
+    E: 835812.64,
+    N: 817488.15,
+    hkpd: 5.74,
+    claAccuracy: "1ST",
+    levAccuracy: "1ST",
+    suggestedSigmaMm: 6.0,
     isSeed: true
   },
   {
@@ -2743,6 +2800,7 @@ function createTemplateProject(templateId = "hk_smo_link") {
       tileOpacity: 0.85,
       showSmoTrig: true,
       showSmoTraverse: true,
+      showSmoLevelledUsm: true,
       showSmoBm: true,
       siteImage: null // { dataUrl, width, height, opacity, locked, calibration: { p1Px, p1World, p2Px, p2World } }
     },
@@ -2792,14 +2850,14 @@ function createTemplateProject(templateId = "hk_smo_link") {
         smoMeta: { stnNo: "1104.02", stnName: "TSM 1104.02", monuType: "STEEL ROD IN PICKET BOX", locality: "STAR FERRY PIER", hkpd: 4.55 }
       },
       {
-        id: "RO_2108_019",
-        name: "TSM 2108.019",
+        id: "RO_1104_03",
+        name: "TSM 1104.03",
         role: "ro",
         source: "smo_traverse",
-        E: 835604.9,
-        N: 817435.75,
+        E: 835718.32,
+        N: 817268.4,
         locked: true,
-        smoMeta: { stnNo: "2108.019", stnName: "TSM 2108.019", monuType: "SURVEY NAIL (MINOR TRAVERSE)", locality: "HANKOW ROAD / MIDDLE ROAD", hkpd: 6.94 }
+        smoMeta: { stnNo: "1104.03", stnName: "TSM 1104.03", monuType: "PICKET BOX (MAIN TRAVERSE)", locality: "SALISBURY ROAD / NATHAN ROAD", hkpd: 4.65 }
       },
       {
         id: "T1",
@@ -2849,39 +2907,39 @@ function createTemplateProject(templateId = "hk_smo_link") {
         sigmaEMm: 5.0,
         sigmaNMm: 5.0,
         locked: true,
-        smoMeta: { stnNo: "1104.08", stnName: "TSM 1104.08", monuType: "PICKET BOX (MAIN TRAVERSE)", locality: "CHATHAM ROAD SOUTH", hkpd: 6.18 }
+        smoMeta: { stnNo: "1104.08", stnName: "TSM 1104.08", monuType: "PICKET BOX (MAIN TRAVERSE)", locality: "CHATHAM ROAD SOUTH / MODY ROAD", hkpd: 6.18 }
       },
       {
-        id: "RO_86",
-        name: "TRIG 86",
+        id: "RO_1104_09",
+        name: "TSM 1104.09",
         role: "ro",
-        source: "smo_trig",
-        E: 836015.421,
-        N: 817496.284,
+        source: "smo_traverse",
+        E: 835918.42,
+        N: 817708.85,
         locked: true,
-        smoMeta: { stnNo: "86", stnName: "SIGNAL HILL", monuType: "TYPE B BEACON PILLAR", locality: "TSIM SHA TSUI", hkpd: 42.15 }
+        smoMeta: { stnNo: "1104.09", stnName: "TSM 1104.09", monuType: "PICKET BOX (MAIN TRAVERSE)", locality: "CHATHAM ROAD SOUTH / CAMERON ROAD", hkpd: 6.45 }
       },
       {
-        id: "RO_202",
-        name: "TRIG 202",
+        id: "RO_4077_02",
+        name: "USM 4077.02",
         role: "ro",
-        source: "smo_trig",
-        E: 835852.735,
-        N: 819214.118,
+        source: "smo_traverse",
+        E: 836010.85,
+        N: 817614.2,
         locked: true,
-        smoMeta: { stnNo: "202", stnName: "KING'S PARK", monuType: "BEACON PILLAR", locality: "KING'S PARK", hkpd: 66.42 }
+        smoMeta: { stnNo: "4077.02", stnName: "USM 4077.02", monuType: "USM", locality: "MODY ROAD EAST / CHATHAM ROAD SOUTH", hkpd: 5.92 }
       }
     ];
     base.legs = [
       { id: "L_S_RO1", from: "C1", to: "RO_1104_02", type: "ro_sight", roGroup: "start", edmMode: "none", enabled: true },
-      { id: "L_S_RO2", from: "C1", to: "RO_2108_019", type: "ro_sight", roGroup: "start", edmMode: "none", enabled: true },
+      { id: "L_S_RO2", from: "C1", to: "RO_1104_03", type: "ro_sight", roGroup: "start", edmMode: "none", enabled: true },
       { id: "L1", from: "C1", to: "T1", type: "chain", edmMode: "reciprocal", enabled: true },
       { id: "L2", from: "T1", to: "T2", type: "chain", edmMode: "reciprocal", enabled: true },
       { id: "L3", from: "T2", to: "T3", type: "chain", edmMode: "reciprocal", enabled: true },
       { id: "L4", from: "T3", to: "T4", type: "chain", edmMode: "reciprocal", enabled: true },
       { id: "L5", from: "T4", to: "C2", type: "chain", edmMode: "reciprocal", enabled: true },
-      { id: "L_C_RO1", from: "C2", to: "RO_86", type: "ro_sight", roGroup: "close", edmMode: "none", enabled: true },
-      { id: "L_C_RO2", from: "C2", to: "RO_202", type: "ro_sight", roGroup: "close", edmMode: "none", enabled: true }
+      { id: "L_C_RO1", from: "C2", to: "RO_1104_09", type: "ro_sight", roGroup: "close", edmMode: "none", enabled: true },
+      { id: "L_C_RO2", from: "C2", to: "RO_4077_02", type: "ro_sight", roGroup: "close", edmMode: "none", enabled: true }
     ];
     base.obstacles = [
       {
@@ -5043,7 +5101,7 @@ const { createTemplateProject, SEED_SMO_STATIONS } = __require("js/state/schema.
 const { runPreAnalysisLSA } = __require("js/engine/lsa.js");
 const { evaluateStandards } = __require("js/engine/standards.js");
 const { generateWhatIfAdvice } = __require("js/engine/advisor.js");
-const STORAGE_KEY = "hk_traverse_preanalysis_project_v4";
+const STORAGE_KEY = "hk_traverse_preanalysis_project_v6";
 const SNAPSHOTS_KEY = "hk_traverse_preanalysis_snapshots_v2";
 const MAX_HISTORY = 60;
 
@@ -5273,7 +5331,13 @@ class Store {
     for (const projStn of this.state.project.stations) {
       if (!projStn.smoMeta?.stnNo || !projStn.source?.startsWith("smo_")) continue;
       const prefix =
-        projStn.source === "smo_trig" ? "trig" : projStn.source === "smo_bm" ? "bm" : "traverse";
+        projStn.source === "smo_trig"
+          ? "trig"
+          : projStn.source === "smo_levelled_usm"
+          ? "lvl_usm"
+          : projStn.source === "smo_bm"
+          ? "bm"
+          : "traverse";
       const key = `${prefix}:${projStn.smoMeta.stnNo}`;
       const liveRec = this.state.smoCatalog.get(key);
       if (liveRec) {
@@ -5419,6 +5483,8 @@ class Store {
           const prefix =
             smoRecord.layerType === "smo_trig"
               ? "TRIG"
+              : smoRecord.layerType === "smo_levelled_usm"
+              ? "L-USM"
               : smoRecord.isUsm
               ? "USM"
               : smoRecord.layerType === "smo_bm"
@@ -6241,7 +6307,7 @@ __exports.isWithinHongKongGrid = isWithinHongKongGrid;
 const { connectivity } = __require("js/services/connectivity.js");
 const { store } = __require("js/state/store.js");
 const { wgs84ToHk1980, isWithinHongKongGrid } = __require("js/engine/projection.js");
-const IDB_NAME = "hk_traverse_smo_stations_v3";
+const IDB_NAME = "hk_traverse_smo_stations_v4";
 const IDB_STORE = "stations";
 
 const HK_FULL_BBOX = {
@@ -6595,8 +6661,16 @@ class CsdiGeodeticService {
     const activeLayers = allLayers.filter((lyr) => {
       if (lyr.layerType === "smo_trig" && bg.showSmoTrig === false) return false;
       if (lyr.layerType === "smo_traverse" && bg.showSmoTraverse === false) return false;
-      // When user explicitly clicks Force-Load SMO Here, also include BM layer if enabled (or USMs inside BM_point)
-      if (lyr.layerType === "smo_bm" && bg.showSmoBm === false && !forceNetwork) return false;
+      // CSDI's `BM_point` layer hosts BOTH regular Bench Marks (`smo_bm`) AND Levelled USMs (`smo_levelled_usm`),
+      // so query it whenever either checkbox is enabled (or on explicit force-load).
+      if (
+        lyr.layerType === "smo_bm" &&
+        bg.showSmoBm === false &&
+        bg.showSmoLevelledUsm === false &&
+        !forceNetwork
+      ) {
+        return false;
+      }
       return true;
     });
 
@@ -7015,15 +7089,43 @@ class CsdiGeodeticService {
       layerType = "smo_trig";
     }
 
-    const stnNo = formatSmoStationNumber(rawNo, layerType);
     const isUsm = /\bUSM\b/i.test(monuType) || /URBAN SURVEY MARK/i.test(monuType);
-    const prefix = layerType === "smo_trig" ? "trig" : layerType === "smo_bm" ? "bm" : "traverse";
+    // Separate Levelled USMs (USM monuments inside `BM_point` / levelling database) from regular Bench Marks!
+    if (layerType === "smo_bm" && isUsm) {
+      layerType = "smo_levelled_usm";
+    }
+
+    const stnNo = formatSmoStationNumber(rawNo, layerType);
+    const prefix =
+      layerType === "smo_trig"
+        ? "trig"
+        : layerType === "smo_levelled_usm"
+        ? "lvl_usm"
+        : layerType === "smo_bm"
+        ? "bm"
+        : "traverse";
     const isMinorTraverse = layerType === "smo_traverse" && /\.\d{3}$/.test(stnNo);
     const suggestedSigmaMm =
-      layerType === "smo_trig" ? 3.0 : layerType === "smo_bm" ? 8.0 : isMinorTraverse ? 7.0 : 5.0;
+      layerType === "smo_trig"
+        ? 3.0
+        : layerType === "smo_levelled_usm"
+        ? 6.0
+        : layerType === "smo_bm"
+        ? 8.0
+        : isMinorTraverse
+        ? 7.0
+        : 5.0;
 
     const defaultLabelPrefix =
-      layerType === "smo_trig" ? "TRIG" : isUsm ? "USM" : layerType === "smo_bm" ? "BM" : "TSM";
+      layerType === "smo_trig"
+        ? "TRIG"
+        : layerType === "smo_levelled_usm"
+        ? "L-USM"
+        : isUsm
+        ? "USM"
+        : layerType === "smo_bm"
+        ? "BM"
+        : "TSM";
 
     return {
       smoKey: `${prefix}:${stnNo}`,
@@ -7364,6 +7466,7 @@ const COLORS = {
   crosstie: "#06b6d4",
   smoTrig: "#ff2a55",
   smoTrav: "#00e5ff",
+  smoLvlUsm: "#00ffa3",
   smoBm: "#d946ef",
   ghost: "rgba(148, 163, 184, 0.55)",
   ghostFill: "rgba(148, 163, 184, 0.08)"
@@ -7477,7 +7580,14 @@ function drawSmoCatalogMarkers(ctx, smoCatalog, project, ui, viewport) {
     project.stations
       .filter((s) => s.smoMeta?.stnNo && s.source?.startsWith("smo_"))
       .map((s) => {
-        const p = s.source === "smo_trig" ? "trig" : s.source === "smo_bm" ? "bm" : "traverse";
+        const p =
+          s.source === "smo_trig"
+            ? "trig"
+            : s.source === "smo_levelled_usm"
+            ? "lvl_usm"
+            : s.source === "smo_bm"
+            ? "bm"
+            : "traverse";
         return `${p}:${s.smoMeta.stnNo}`;
       })
   );
@@ -7487,6 +7597,7 @@ function drawSmoCatalogMarkers(ctx, smoCatalog, project, ui, viewport) {
   for (const rec of smoCatalog.values()) {
     if (rec.layerType === "smo_trig" && bg.showSmoTrig === false) continue;
     if (rec.layerType === "smo_traverse" && bg.showSmoTraverse === false) continue;
+    if (rec.layerType === "smo_levelled_usm" && bg.showSmoLevelledUsm === false) continue;
     if (rec.layerType === "smo_bm" && bg.showSmoBm === false) continue;
     if (adoptedKeys.has(rec.smoKey)) continue; // already drawn as active project station
 
@@ -7507,6 +7618,12 @@ function drawSmoCatalogMarkers(ctx, smoCatalog, project, ui, viewport) {
 
     if (rec.layerType === "smo_trig") {
       drawTriangleSymbol(ctx, p.x, p.y, 8.5, "rgba(255, 42, 85, 0.28)", COLORS.smoTrig, 2.0);
+    } else if (rec.layerType === "smo_levelled_usm") {
+      drawDiamondSymbol(ctx, p.x, p.y, 7.0, "rgba(15, 23, 42, 0.76)", COLORS.smoLvlUsm, 2.0);
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 1.9, 0, Math.PI * 2);
+      ctx.fillStyle = COLORS.smoLvlUsm;
+      ctx.fill();
     } else if (rec.layerType === "smo_bm") {
       drawDiamondSymbol(ctx, p.x, p.y, 6.5, "rgba(217, 70, 239, 0.24)", COLORS.smoBm, 1.8);
     } else {
@@ -7527,12 +7644,16 @@ function drawSmoCatalogMarkers(ctx, smoCatalog, project, ui, viewport) {
       const labelColor =
         rec.layerType === "smo_trig"
           ? COLORS.smoTrig
+          : rec.layerType === "smo_levelled_usm"
+          ? COLORS.smoLvlUsm
           : rec.layerType === "smo_bm"
           ? COLORS.smoBm
-          : COLORS.smoTrav; // Vivid Red for Trig, Vivid Aqua (#00e5ff) for USM/Traverse, Magenta for BM
+          : COLORS.smoTrav;
       const prefixTag =
         rec.layerType === "smo_trig"
           ? `▲ ${rec.stnNo}`
+          : rec.layerType === "smo_levelled_usm"
+          ? `L-USM ${rec.stnNo}`
           : rec.isUsm
           ? `USM ${rec.stnNo}`
           : rec.layerType === "smo_bm"
@@ -8381,6 +8502,7 @@ class CanvasWorkspace {
     for (const rec of state.smoCatalog.values()) {
       if (rec.layerType === "smo_trig" && bg.showSmoTrig === false) continue;
       if (rec.layerType === "smo_traverse" && bg.showSmoTraverse === false) continue;
+      if (rec.layerType === "smo_levelled_usm" && bg.showSmoLevelledUsm === false) continue;
       if (rec.layerType === "smo_bm" && bg.showSmoBm === false) continue;
       const p = this.worldToScreen(rec.E, rec.N);
       const d = Math.hypot(p.x - sx, p.y - sy);
@@ -9503,6 +9625,8 @@ class CanvasWorkspace {
     const badgeLabel =
       smoRec.layerType === "smo_trig"
         ? "SMO TRIG"
+        : smoRec.layerType === "smo_levelled_usm"
+        ? "SMO LEVELLED USM"
         : smoRec.isUsm
         ? "SMO USM"
         : smoRec.layerType === "smo_bm"
@@ -10623,7 +10747,11 @@ function initToolbar(canvasWorkspace, openApiModalFn, showToast) {
       loadAllHkBtn.disabled = true;
       const orig = loadAllHkBtn.textContent;
       loadAllHkBtn.textContent = "⏳ Syncing All HK…";
-      const all = await csdiService.syncAllHongKong({ includeBm: store.getState().project.background?.showSmoBm });
+      const all = await csdiService.syncAllHongKong({
+        includeBm:
+          store.getState().project.background?.showSmoBm !== false ||
+          store.getState().project.background?.showSmoLevelledUsm !== false
+      });
       loadAllHkBtn.disabled = false;
       loadAllHkBtn.textContent = orig;
       showToast(
@@ -10957,6 +11085,7 @@ function initBackgroundAndSmoPanel(canvasWorkspace, showToast) {
 
   const smoTrigChk = document.getElementById("smo-trig-chk");
   const smoTravChk = document.getElementById("smo-trav-chk");
+  const smoLvlUsmChk = document.getElementById("smo-lvl-usm-chk");
   const smoBmChk = document.getElementById("smo-bm-chk");
 
   bgModeEl.addEventListener("change", () => {
@@ -11001,6 +11130,7 @@ function initBackgroundAndSmoPanel(canvasWorkspace, showToast) {
       (p) => {
         p.background.showSmoTrig = smoTrigChk.checked;
         p.background.showSmoTraverse = smoTravChk.checked;
+        p.background.showSmoLevelledUsm = smoLvlUsmChk.checked;
         p.background.showSmoBm = smoBmChk.checked;
       },
       { recordUndo: false, computeAdvisor: false }
@@ -11009,6 +11139,7 @@ function initBackgroundAndSmoPanel(canvasWorkspace, showToast) {
   };
   smoTrigChk.addEventListener("change", onSmoLayerToggle);
   smoTravChk.addEventListener("change", onSmoLayerToggle);
+  smoLvlUsmChk.addEventListener("change", onSmoLayerToggle);
   smoBmChk.addEventListener("change", onSmoLayerToggle);
 
   // Offline Bulk SMO File Import
@@ -11492,6 +11623,7 @@ function syncLeftControlsFromState(state, canvasWorkspace) {
 
   document.getElementById("smo-trig-chk").checked = bg.showSmoTrig !== false;
   document.getElementById("smo-trav-chk").checked = bg.showSmoTraverse !== false;
+  document.getElementById("smo-lvl-usm-chk").checked = bg.showSmoLevelledUsm !== false;
   document.getElementById("smo-bm-chk").checked = bg.showSmoBm !== false;
 
   const siteBox = document.getElementById("site-img-controls");
@@ -12342,7 +12474,7 @@ function renderSmoCatalogTable(container, smoCatalog, filterUpper, canvasWorkspa
           .map(
             (r) => `
           <tr>
-            <td><span class="badge badge-smo">${r.layerType === "smo_trig" ? "TRIG" : r.isUsm ? "USM" : r.layerType === "smo_bm" ? "BM" : "TRAV"}</span></td>
+            <td><span class="badge badge-smo">${r.layerType === "smo_trig" ? "TRIG" : r.layerType === "smo_levelled_usm" ? "L-USM" : r.isUsm ? "USM" : r.layerType === "smo_bm" ? "BM" : "TRAV"}</span></td>
             <td class="mono"><strong>${r.stnNo}</strong></td>
             <td>${r.stnName ? `<strong>${r.stnName}</strong> · ` : ""}${r.locality || "—"}</td>
             <td>${r.monuType || "—"}</td>

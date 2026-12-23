@@ -47,6 +47,7 @@ function initBackgroundAndSmoPanel(canvasWorkspace, showToast) {
 
   const smoTrigChk = document.getElementById("smo-trig-chk");
   const smoTravChk = document.getElementById("smo-trav-chk");
+  const smoLvlUsmChk = document.getElementById("smo-lvl-usm-chk");
   const smoBmChk = document.getElementById("smo-bm-chk");
 
   bgModeEl.addEventListener("change", () => {
@@ -91,6 +92,7 @@ function initBackgroundAndSmoPanel(canvasWorkspace, showToast) {
       (p) => {
         p.background.showSmoTrig = smoTrigChk.checked;
         p.background.showSmoTraverse = smoTravChk.checked;
+        p.background.showSmoLevelledUsm = smoLvlUsmChk.checked;
         p.background.showSmoBm = smoBmChk.checked;
       },
       { recordUndo: false, computeAdvisor: false }
@@ -99,6 +101,7 @@ function initBackgroundAndSmoPanel(canvasWorkspace, showToast) {
   };
   smoTrigChk.addEventListener("change", onSmoLayerToggle);
   smoTravChk.addEventListener("change", onSmoLayerToggle);
+  smoLvlUsmChk.addEventListener("change", onSmoLayerToggle);
   smoBmChk.addEventListener("change", onSmoLayerToggle);
 
   // Offline Bulk SMO File Import
@@ -582,6 +585,7 @@ function syncLeftControlsFromState(state, canvasWorkspace) {
 
   document.getElementById("smo-trig-chk").checked = bg.showSmoTrig !== false;
   document.getElementById("smo-trav-chk").checked = bg.showSmoTraverse !== false;
+  document.getElementById("smo-lvl-usm-chk").checked = bg.showSmoLevelledUsm !== false;
   document.getElementById("smo-bm-chk").checked = bg.showSmoBm !== false;
 
   const siteBox = document.getElementById("site-img-controls");

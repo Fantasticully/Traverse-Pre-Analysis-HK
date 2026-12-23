@@ -123,7 +123,11 @@ export function initToolbar(canvasWorkspace, openApiModalFn, showToast) {
       loadAllHkBtn.disabled = true;
       const orig = loadAllHkBtn.textContent;
       loadAllHkBtn.textContent = "⏳ Syncing All HK…";
-      const all = await csdiService.syncAllHongKong({ includeBm: store.getState().project.background?.showSmoBm });
+      const all = await csdiService.syncAllHongKong({
+        includeBm:
+          store.getState().project.background?.showSmoBm !== false ||
+          store.getState().project.background?.showSmoLevelledUsm !== false
+      });
       loadAllHkBtn.disabled = false;
       loadAllHkBtn.textContent = orig;
       showToast(

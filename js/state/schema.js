@@ -132,6 +132,19 @@ export const SEED_SMO_STATIONS = [
     isSeed: true
   },
   {
+    smoKey: "traverse:1104.03",
+    layerType: "smo_traverse",
+    stnNo: "1104.03",
+    stnName: "TSM 1104.03",
+    locality: "SALISBURY ROAD / NATHAN ROAD",
+    monuType: "PICKET BOX (MAIN TRAVERSE)",
+    E: 835718.32,
+    N: 817268.4,
+    hkpd: 4.65,
+    suggestedSigmaMm: 5.0,
+    isSeed: true
+  },
+  {
     smoKey: "traverse:1104.08",
     layerType: "smo_traverse",
     stnNo: "1104.08",
@@ -141,6 +154,33 @@ export const SEED_SMO_STATIONS = [
     E: 835886.105,
     N: 817582.44,
     hkpd: 6.18,
+    suggestedSigmaMm: 5.0,
+    isSeed: true
+  },
+  {
+    smoKey: "traverse:1104.09",
+    layerType: "smo_traverse",
+    stnNo: "1104.09",
+    stnName: "TSM 1104.09",
+    locality: "CHATHAM ROAD SOUTH / CAMERON ROAD",
+    monuType: "PICKET BOX (MAIN TRAVERSE)",
+    E: 835918.42,
+    N: 817708.85,
+    hkpd: 6.45,
+    suggestedSigmaMm: 5.0,
+    isSeed: true
+  },
+  {
+    smoKey: "traverse:4077.02",
+    layerType: "smo_traverse",
+    isUsm: true,
+    stnNo: "4077.02",
+    stnName: "USM 4077.02",
+    locality: "MODY ROAD EAST / CHATHAM ROAD SOUTH",
+    monuType: "USM",
+    E: 836010.85,
+    N: 817614.2,
+    hkpd: 5.92,
     suggestedSigmaMm: 5.0,
     isSeed: true
   },
@@ -168,6 +208,22 @@ export const SEED_SMO_STATIONS = [
     N: 817435.75,
     hkpd: 6.94,
     suggestedSigmaMm: 8.0,
+    isSeed: true
+  },
+  {
+    smoKey: "lvl_usm:201088",
+    layerType: "smo_levelled_usm",
+    isUsm: true,
+    stnNo: "201088",
+    stnName: "L-USM 201088",
+    locality: "CHATHAM ROAD SOUTH FOOTWAY",
+    monuType: "USM",
+    E: 835812.64,
+    N: 817488.15,
+    hkpd: 5.74,
+    claAccuracy: "1ST",
+    levAccuracy: "1ST",
+    suggestedSigmaMm: 6.0,
     isSeed: true
   },
   {
@@ -216,6 +272,7 @@ export function createTemplateProject(templateId = "hk_smo_link") {
       tileOpacity: 0.85,
       showSmoTrig: true,
       showSmoTraverse: true,
+      showSmoLevelledUsm: true,
       showSmoBm: true,
       siteImage: null // { dataUrl, width, height, opacity, locked, calibration: { p1Px, p1World, p2Px, p2World } }
     },
@@ -265,14 +322,14 @@ export function createTemplateProject(templateId = "hk_smo_link") {
         smoMeta: { stnNo: "1104.02", stnName: "TSM 1104.02", monuType: "STEEL ROD IN PICKET BOX", locality: "STAR FERRY PIER", hkpd: 4.55 }
       },
       {
-        id: "RO_2108_019",
-        name: "TSM 2108.019",
+        id: "RO_1104_03",
+        name: "TSM 1104.03",
         role: "ro",
         source: "smo_traverse",
-        E: 835604.9,
-        N: 817435.75,
+        E: 835718.32,
+        N: 817268.4,
         locked: true,
-        smoMeta: { stnNo: "2108.019", stnName: "TSM 2108.019", monuType: "SURVEY NAIL (MINOR TRAVERSE)", locality: "HANKOW ROAD / MIDDLE ROAD", hkpd: 6.94 }
+        smoMeta: { stnNo: "1104.03", stnName: "TSM 1104.03", monuType: "PICKET BOX (MAIN TRAVERSE)", locality: "SALISBURY ROAD / NATHAN ROAD", hkpd: 4.65 }
       },
       {
         id: "T1",
@@ -322,39 +379,39 @@ export function createTemplateProject(templateId = "hk_smo_link") {
         sigmaEMm: 5.0,
         sigmaNMm: 5.0,
         locked: true,
-        smoMeta: { stnNo: "1104.08", stnName: "TSM 1104.08", monuType: "PICKET BOX (MAIN TRAVERSE)", locality: "CHATHAM ROAD SOUTH", hkpd: 6.18 }
+        smoMeta: { stnNo: "1104.08", stnName: "TSM 1104.08", monuType: "PICKET BOX (MAIN TRAVERSE)", locality: "CHATHAM ROAD SOUTH / MODY ROAD", hkpd: 6.18 }
       },
       {
-        id: "RO_86",
-        name: "TRIG 86",
+        id: "RO_1104_09",
+        name: "TSM 1104.09",
         role: "ro",
-        source: "smo_trig",
-        E: 836015.421,
-        N: 817496.284,
+        source: "smo_traverse",
+        E: 835918.42,
+        N: 817708.85,
         locked: true,
-        smoMeta: { stnNo: "86", stnName: "SIGNAL HILL", monuType: "TYPE B BEACON PILLAR", locality: "TSIM SHA TSUI", hkpd: 42.15 }
+        smoMeta: { stnNo: "1104.09", stnName: "TSM 1104.09", monuType: "PICKET BOX (MAIN TRAVERSE)", locality: "CHATHAM ROAD SOUTH / CAMERON ROAD", hkpd: 6.45 }
       },
       {
-        id: "RO_202",
-        name: "TRIG 202",
+        id: "RO_4077_02",
+        name: "USM 4077.02",
         role: "ro",
-        source: "smo_trig",
-        E: 835852.735,
-        N: 819214.118,
+        source: "smo_traverse",
+        E: 836010.85,
+        N: 817614.2,
         locked: true,
-        smoMeta: { stnNo: "202", stnName: "KING'S PARK", monuType: "BEACON PILLAR", locality: "KING'S PARK", hkpd: 66.42 }
+        smoMeta: { stnNo: "4077.02", stnName: "USM 4077.02", monuType: "USM", locality: "MODY ROAD EAST / CHATHAM ROAD SOUTH", hkpd: 5.92 }
       }
     ];
     base.legs = [
       { id: "L_S_RO1", from: "C1", to: "RO_1104_02", type: "ro_sight", roGroup: "start", edmMode: "none", enabled: true },
-      { id: "L_S_RO2", from: "C1", to: "RO_2108_019", type: "ro_sight", roGroup: "start", edmMode: "none", enabled: true },
+      { id: "L_S_RO2", from: "C1", to: "RO_1104_03", type: "ro_sight", roGroup: "start", edmMode: "none", enabled: true },
       { id: "L1", from: "C1", to: "T1", type: "chain", edmMode: "reciprocal", enabled: true },
       { id: "L2", from: "T1", to: "T2", type: "chain", edmMode: "reciprocal", enabled: true },
       { id: "L3", from: "T2", to: "T3", type: "chain", edmMode: "reciprocal", enabled: true },
       { id: "L4", from: "T3", to: "T4", type: "chain", edmMode: "reciprocal", enabled: true },
       { id: "L5", from: "T4", to: "C2", type: "chain", edmMode: "reciprocal", enabled: true },
-      { id: "L_C_RO1", from: "C2", to: "RO_86", type: "ro_sight", roGroup: "close", edmMode: "none", enabled: true },
-      { id: "L_C_RO2", from: "C2", to: "RO_202", type: "ro_sight", roGroup: "close", edmMode: "none", enabled: true }
+      { id: "L_C_RO1", from: "C2", to: "RO_1104_09", type: "ro_sight", roGroup: "close", edmMode: "none", enabled: true },
+      { id: "L_C_RO2", from: "C2", to: "RO_4077_02", type: "ro_sight", roGroup: "close", edmMode: "none", enabled: true }
     ];
     base.obstacles = [
       {

@@ -21,7 +21,7 @@ import { connectivity } from "./connectivity.js";
 import { store } from "../state/store.js";
 import { wgs84ToHk1980, isWithinHongKongGrid } from "../engine/projection.js";
 
-const IDB_NAME = "hk_traverse_smo_stations_v3";
+const IDB_NAME = "hk_traverse_smo_stations_v4";
 const IDB_STORE = "stations";
 
 const HK_FULL_BBOX = {
@@ -375,8 +375,16 @@ class CsdiGeodeticService {
     const activeLayers = allLayers.filter((lyr) => {
       if (lyr.layerType === "smo_trig" && bg.showSmoTrig === false) return false;
       if (lyr.layerType === "smo_traverse" && bg.showSmoTraverse === false) return false;
-      // When user explicitly clicks Force-Load SMO Here, also include BM layer if enabled (or USMs inside BM_point)
-      if (lyr.layerType === "smo_bm" && bg.showSmoBm === false && !forceNetwork) return false;
+      // CSDI's `BM_point` layer hosts BOTH regular Bench Marks (`smo_bm`) AND Levelled USMs (`smo_levelled_usm`),
+      // so query it whenever either checkbox is enabled (or on explicit force-load).
+      if (
+        lyr.layerType === "smo_bm" &&
+        bg.showSmoBm === false &&
+        bg.showSmoLevelledUsm === false &&
+        !forceNetwork
+      ) {
+        return false;
+      }
       return true;
     });
 
@@ -795,15 +803,43 @@ class CsdiGeodeticService {
       layerType = "smo_trig";
     }
 
-    const stnNo = formatSmoStationNumber(rawNo, layerType);
     const isUsm = /\bUSM\b/i.test(monuType) || /URBAN SURVEY MARK/i.test(monuType);
-    const prefix = layerType === "smo_trig" ? "trig" : layerType === "smo_bm" ? "bm" : "traverse";
+    // Separate Levelled USMs (USM monuments inside `BM_point` / levelling database) from regular Bench Marks!
+    if (layerType === "smo_bm" && isUsm) {
+      layerType = "smo_levelled_usm";
+    }
+
+    const stnNo = formatSmoStationNumber(rawNo, layerType);
+    const prefix =
+      layerType === "smo_trig"
+        ? "trig"
+        : layerType === "smo_levelled_usm"
+        ? "lvl_usm"
+        : layerType === "smo_bm"
+        ? "bm"
+        : "traverse";
     const isMinorTraverse = layerType === "smo_traverse" && /\.\d{3}$/.test(stnNo);
     const suggestedSigmaMm =
-      layerType === "smo_trig" ? 3.0 : layerType === "smo_bm" ? 8.0 : isMinorTraverse ? 7.0 : 5.0;
+      layerType === "smo_trig"
+        ? 3.0
+        : layerType === "smo_levelled_usm"
+        ? 6.0
+        : layerType === "smo_bm"
+        ? 8.0
+        : isMinorTraverse
+        ? 7.0
+        : 5.0;
 
     const defaultLabelPrefix =
-      layerType === "smo_trig" ? "TRIG" : isUsm ? "USM" : layerType === "smo_bm" ? "BM" : "TSM";
+      layerType === "smo_trig"
+        ? "TRIG"
+        : layerType === "smo_levelled_usm"
+        ? "L-USM"
+        : isUsm
+        ? "USM"
+        : layerType === "smo_bm"
+        ? "BM"
+        : "TSM";
 
     return {
       smoKey: `${prefix}:${stnNo}`,

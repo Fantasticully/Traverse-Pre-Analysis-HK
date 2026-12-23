@@ -9,7 +9,7 @@ import { runPreAnalysisLSA } from "../engine/lsa.js";
 import { evaluateStandards } from "../engine/standards.js";
 import { generateWhatIfAdvice } from "../engine/advisor.js";
 
-const STORAGE_KEY = "hk_traverse_preanalysis_project_v4";
+const STORAGE_KEY = "hk_traverse_preanalysis_project_v6";
 const SNAPSHOTS_KEY = "hk_traverse_preanalysis_snapshots_v2";
 const MAX_HISTORY = 60;
 
@@ -239,7 +239,13 @@ class Store {
     for (const projStn of this.state.project.stations) {
       if (!projStn.smoMeta?.stnNo || !projStn.source?.startsWith("smo_")) continue;
       const prefix =
-        projStn.source === "smo_trig" ? "trig" : projStn.source === "smo_bm" ? "bm" : "traverse";
+        projStn.source === "smo_trig"
+          ? "trig"
+          : projStn.source === "smo_levelled_usm"
+          ? "lvl_usm"
+          : projStn.source === "smo_bm"
+          ? "bm"
+          : "traverse";
       const key = `${prefix}:${projStn.smoMeta.stnNo}`;
       const liveRec = this.state.smoCatalog.get(key);
       if (liveRec) {
@@ -385,6 +391,8 @@ class Store {
           const prefix =
             smoRecord.layerType === "smo_trig"
               ? "TRIG"
+              : smoRecord.layerType === "smo_levelled_usm"
+              ? "L-USM"
               : smoRecord.isUsm
               ? "USM"
               : smoRecord.layerType === "smo_bm"

@@ -20,6 +20,7 @@ const COLORS = {
   crosstie: "#06b6d4",
   smoTrig: "#ff2a55",
   smoTrav: "#00e5ff",
+  smoLvlUsm: "#00ffa3",
   smoBm: "#d946ef",
   ghost: "rgba(148, 163, 184, 0.55)",
   ghostFill: "rgba(148, 163, 184, 0.08)"
@@ -133,7 +134,14 @@ export function drawSmoCatalogMarkers(ctx, smoCatalog, project, ui, viewport) {
     project.stations
       .filter((s) => s.smoMeta?.stnNo && s.source?.startsWith("smo_"))
       .map((s) => {
-        const p = s.source === "smo_trig" ? "trig" : s.source === "smo_bm" ? "bm" : "traverse";
+        const p =
+          s.source === "smo_trig"
+            ? "trig"
+            : s.source === "smo_levelled_usm"
+            ? "lvl_usm"
+            : s.source === "smo_bm"
+            ? "bm"
+            : "traverse";
         return `${p}:${s.smoMeta.stnNo}`;
       })
   );
@@ -143,6 +151,7 @@ export function drawSmoCatalogMarkers(ctx, smoCatalog, project, ui, viewport) {
   for (const rec of smoCatalog.values()) {
     if (rec.layerType === "smo_trig" && bg.showSmoTrig === false) continue;
     if (rec.layerType === "smo_traverse" && bg.showSmoTraverse === false) continue;
+    if (rec.layerType === "smo_levelled_usm" && bg.showSmoLevelledUsm === false) continue;
     if (rec.layerType === "smo_bm" && bg.showSmoBm === false) continue;
     if (adoptedKeys.has(rec.smoKey)) continue; // already drawn as active project station
 
@@ -163,6 +172,12 @@ export function drawSmoCatalogMarkers(ctx, smoCatalog, project, ui, viewport) {
 
     if (rec.layerType === "smo_trig") {
       drawTriangleSymbol(ctx, p.x, p.y, 8.5, "rgba(255, 42, 85, 0.28)", COLORS.smoTrig, 2.0);
+    } else if (rec.layerType === "smo_levelled_usm") {
+      drawDiamondSymbol(ctx, p.x, p.y, 7.0, "rgba(15, 23, 42, 0.76)", COLORS.smoLvlUsm, 2.0);
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 1.9, 0, Math.PI * 2);
+      ctx.fillStyle = COLORS.smoLvlUsm;
+      ctx.fill();
     } else if (rec.layerType === "smo_bm") {
       drawDiamondSymbol(ctx, p.x, p.y, 6.5, "rgba(217, 70, 239, 0.24)", COLORS.smoBm, 1.8);
     } else {
@@ -183,12 +198,16 @@ export function drawSmoCatalogMarkers(ctx, smoCatalog, project, ui, viewport) {
       const labelColor =
         rec.layerType === "smo_trig"
           ? COLORS.smoTrig
+          : rec.layerType === "smo_levelled_usm"
+          ? COLORS.smoLvlUsm
           : rec.layerType === "smo_bm"
           ? COLORS.smoBm
-          : COLORS.smoTrav; // Vivid Red for Trig, Vivid Aqua (#00e5ff) for USM/Traverse, Magenta for BM
+          : COLORS.smoTrav;
       const prefixTag =
         rec.layerType === "smo_trig"
           ? `▲ ${rec.stnNo}`
+          : rec.layerType === "smo_levelled_usm"
+          ? `L-USM ${rec.stnNo}`
           : rec.isUsm
           ? `USM ${rec.stnNo}`
           : rec.layerType === "smo_bm"

@@ -334,6 +334,7 @@ export class CanvasWorkspace {
     for (const rec of state.smoCatalog.values()) {
       if (rec.layerType === "smo_trig" && bg.showSmoTrig === false) continue;
       if (rec.layerType === "smo_traverse" && bg.showSmoTraverse === false) continue;
+      if (rec.layerType === "smo_levelled_usm" && bg.showSmoLevelledUsm === false) continue;
       if (rec.layerType === "smo_bm" && bg.showSmoBm === false) continue;
       const p = this.worldToScreen(rec.E, rec.N);
       const d = Math.hypot(p.x - sx, p.y - sy);
@@ -1456,6 +1457,8 @@ export class CanvasWorkspace {
     const badgeLabel =
       smoRec.layerType === "smo_trig"
         ? "SMO TRIG"
+        : smoRec.layerType === "smo_levelled_usm"
+        ? "SMO LEVELLED USM"
         : smoRec.isUsm
         ? "SMO USM"
         : smoRec.layerType === "smo_bm"
