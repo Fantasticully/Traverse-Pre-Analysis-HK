@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>HK Traverse Design & A-Priori LSA Pre-Analysis Studio</title>
+  <link rel="stylesheet" href="./styles/main.css" />
+  <link rel="stylesheet" href="./styles/print.css" />
+</head>
+<body>
+  <!-- Top Application Header -->
+  <header class="app-header">
+    <div class="brand-group">
+      <div class="brand-logo" title="HK1980 Traverse Pre-Analysis">⊿</div>
+      <input id="project-title-input" class="project-title-input" type="text" value="TST Salisbury–Chatham Road Cadastral Link Traverse" aria-label="Project Title" />
+      <select id="template-select" style="width: 162px;" title="Load Design Template">
+        <option value="">Load Template…</option>
+        <option value="hk_smo_link">HK1980 SMO Closed Link</option>
+        <option value="braced_short_leg">Braced Network (Short Leg)</option>
+        <option value="closed_loop">Closed Loop Traverse</option>
+        <option value="open_hanging">Open / Hanging (Warning)</option>
+        <option value="blank">Blank HK1980 Workspace</option>
+      </select>
+    </div>
+
+    <!-- Control Source Mode Selector (SMO Geodetic vs Self-Established vs Hybrid) -->
+    <div class="source-mode-seg" title="Choose whether to observe official SMO Geodetic Stations, Self-Established Control, or Both">
+      <button type="button" data-source-mode="hybrid" class="active">Hybrid (SMO + Self)</button>
+      <button type="button" data-source-mode="smo">SMO Geodetic</button>
+      <button type="button" data-source-mode="self">Self-Established</button>
+    </div>
+
+    <!-- Live HK Location & SMO Station Search -->
+    <div class="search-box-wrap">
+      <input id="hk-search-input" class="hk-search-input" type="text" placeholder="Search SMO Stn (86, 1104) or HK Place…" autocomplete="off" />
+      <div id="hk-search-results" class="search-dropdown hidden"></div>
+    </div>
+
+    <!-- Live Connectivity, Sync, Undo/Redo & Export Actions -->
+    <div class="header-actions">
+      <span id="conn-status-pill" class="conn-pill online">Online · SMO Ready</span>
+      <button id="btn-sync-smo" class="btn-xs" title="Force real-time refresh from SMO CSDI Geodetic Server">↻ Sync SMO</button>
+      <button id="btn-open-api-modal" class="btn-xs" title="Inspect & configure live LandsD / SMO APIs">APIs</button>
+      <button id="btn-open-guide-modal" class="btn-xs btn-guide-pill" title="Open Traverse Design User Guide & Parameter Reference">? Guide</button>
+      <button id="btn-undo" class="btn-xs" title="Undo (Ctrl/Cmd+Z)">↶</button>
+      <button id="btn-redo" class="btn-xs" title="Redo (Ctrl/Cmd+Shift+Z)">↷</button>
+      <button id="btn-zoom-fit" class="btn-xs" title="Zoom to Fit Traverse">⛶ Fit</button>
+      <button id="btn-import-json" class="btn-xs" title="Import Project JSON">Import</button>
+      <input id="import-json-input" type="file" accept=".json,application/json" class="hidden" />
+
+      <div class="export-menu-wrap">
+        <button id="btn-export-menu" class="btn btn-primary">Export / Report ▾</button>
+        <div id="export-dropdown" class="dropdown-menu hidden">
+          <button id="exp-print-report">🖨 Print / PDF Design Report & Schedule</button>
+          <button id="exp-html-report">📄 Download Standalone HTML Report</button>
+          <button id="exp-json">💾 Export Post-Processing JSON</button>
+          <button id="exp-csv">📊 Export Stations & Schedule CSV</button>
+          <button id="exp-dxf">📐 Export AutoCAD DXF (with Ellipses)</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main 3-Column Workspace -->
+  <main class="app-body">
+    <!-- LEFT SIDEBAR: Background, Instrument Stochastic Budget & Standards -->
+    <aside class="sidebar-left">
+      <!-- 1. Background & SMO Geodetic Layers -->
+      <section class="cfg-card">
+        <h2 class="cfg-title">
+          <span>1. Map, Site Plan &amp; SMO Layers</span>
+          <button type="button" class="help-q-btn" data-help-toggle="step1" title="Help: Map & SMO Control Layers">?</button>
+        </h2>
+        <div id="help-step1" class="help-callout hidden">
+          <strong>How Step 1 Works:</strong>
+          <ul>
+            <li><strong>Background Layer:</strong> Choose live <em>HK LandsD Topographic Map</em> or <em>Aerial Imagery</em> to trace around real buildings, or upload &amp; <em>2-Pt Georeference</em> a CAD site plan.</li>
+            <li><strong>SMO Overlays:</strong> Displays official LandsD SMO <strong>Trigs (Red ▲)</strong>, <strong>Traverse / USMs (Aqua □)</strong>, and <strong>Bench Marks (Magenta ◇)</strong>. Tap any marker to adopt it as a Control Station or RO.</li>
+            <li><strong>Missing marks after panning?</strong> Tap <em>📍 Load SMO Here</em> on the map or <em>🌐 Load All HK SMO</em> below.</li>
+          </ul>
+        </div>
+        <div class="form-row">
+          <label for="bg-mode-select">Background Layer</label>
+          <select id="bg-mode-select">
+            <option value="landsd_basemap" selected>HK LandsD Topographic Map (Live)</option>
+            <option value="landsd_imagery">HK LandsD Aerial Imagery (Live)</option>
+            <option value="osm">OpenStreetMap (Global Fallback)</option>
+            <option value="grid">Blank HK1980 Coordinate Grid</option>
+            <option value="site_image">Calibrated Site Plan / CAD Image</option>
+          </select>
+        </div>
+
+        <div class="form-grid-2">
+          <label class="chk-row" style="margin-top: 14px;">
+            <input id="bg-labels-chk" type="checkbox" checked /> LandsD Labels
+          </label>
+          <div>
+            <label for="bg-label-lang">Label Lang</label>
+            <select id="bg-label-lang">
+              <option value="en">English</option>
+              <option value="tc">繁體中文</option>
+              <option value="sc">简体中文</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label for="bg-opacity-slider">Underlay Opacity</label>
+          <input id="bg-opacity-slider" type="range" min="0.15" max="1" step="0.05" value="0.82" />
+        </div>
+
+        <div style="border-top: 1px solid var(--border); padding-top: 6px; margin-top: 4px;">
+          <label>SMO Geodetic Section Control Overlays</label>
+          <label class="chk-row"><input id="smo-trig-chk" type="checkbox" checked /> ▲ SMO Trigonometrical Stations</label>
+          <label class="chk-row"><input id="smo-trav-chk" type="checkbox" checked /> □ SMO Traverse Stations &amp; USMs</label>
+          <label class="chk-row"><input id="smo-bm-chk" type="checkbox" checked /> ◇ SMO Bench Marks &amp; Levelled USMs</label>
+          <div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:6px;">
+            <button id="btn-load-all-hk-smo" class="btn-xs btn-primary" type="button" title="Download all ~5,500 SMO Trig & Traverse stations across all 18 HK districts">🌐 Load All HK SMO</button>
+            <button id="btn-upload-site-img" class="btn-xs" type="button">🖼 Upload Site Plan</button>
+            <button id="btn-import-smo-file" class="btn-xs" type="button" title="Import offline SMO CSV/GeoJSON/GML/XML">📥 Offline SMO File</button>
+          </div>
+          <input id="site-image-file" type="file" accept="image/*" class="hidden" />
+          <input id="smo-offline-file" type="file" accept=".csv,.json,.geojson,.xml,.gml,.kml" class="hidden" />
+
+          <div id="site-img-controls" class="hidden" style="margin-top:6px; display:flex; gap:5px;">
+            <button id="btn-calibrate-site-img" class="btn-xs btn-primary" type="button">⌖ 2-Pt Georeference</button>
+            <button id="btn-clear-site-img" class="btn-xs danger" type="button">Clear Plan</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Instrument & Error Budget Configuration -->
+      <section class="cfg-card">
+        <h2 class="cfg-title">
+          <span>2. Instrument &amp; Error Budget</span>
+          <button type="button" class="help-q-btn" data-help-toggle="step2" title="Help: What happens when modifying instrument numbers?">?</button>
+        </h2>
+        <div id="help-step2" class="help-callout hidden">
+          <strong>What Happens When You Modify These Numbers:</strong>
+          <ul>
+            <li><strong>1-Set Dir σ_dir ("):</strong> Lowering (e.g. <code>5" → 1"</code>) shrinks lateral (cross-track) error ellipses on medium/long legs; raising enlarges them.</li>
+            <li><strong>Rounds / Sets (n):</strong> Increasing sets (e.g. <code>2 → 4</code>) divides pointing &amp; EDM noise by <code>√n</code>, <em>but does NOT reduce tripod centering error</em>.</li>
+            <li><strong>EDM Const (mm) + Prop (ppm):</strong> Controls along-leg distance error. Constant <code>mm</code> dominates short legs; <code>ppm</code> dominates long legs (&gt;500 m).</li>
+            <li><strong>Inst / Prism Centering (mm):</strong> Dominates angular uncertainty on short legs (&lt;30 m). Checking <strong>Forced Centering (0.2 mm)</strong> dramatically shrinks short-leg ellipses!</li>
+          </ul>
+          <a href="#" class="help-more-link" data-open-guide-tab="numbers">Full parameter table →</a>
+        </div>
+        <div class="form-row">
+          <label for="inst-preset-select">Total Station Preset</label>
+          <select id="inst-preset-select">
+            <option value="leica_ts16_3">Leica TS16 3" (Cadastral / Cap. 473)</option>
+            <option value="leica_ts16_1">Leica TS16 1" (High Precision)</option>
+            <option value="standard_5">Standard 5" Total Station</option>
+            <option value="trimble_s9_05">Trimble S9 0.5" (Forced Centering)</option>
+            <option value="custom">Custom Stochastic Model</option>
+          </select>
+        </div>
+
+        <div class="form-grid-2">
+          <div>
+            <label for="inst-sigma-dir">1-Set Dir σ_dir (")</label>
+            <input id="inst-sigma-dir" type="number" min="0.2" max="30" step="0.5" value="3.0" />
+          </div>
+          <div>
+            <label for="inst-rounds">Rounds / Sets (n)</label>
+            <input id="inst-rounds" type="number" min="1" max="16" step="1" value="2" />
+          </div>
+        </div>
+        <div id="derived-angle-hint" class="hint-line">Net angle σ_θ (2 sets): 3.00" (excl. centering)</div>
+
+        <div class="form-grid-2" style="margin-top:6px;">
+          <div>
+            <label for="inst-edm-const">EDM Const (mm)</label>
+            <input id="inst-edm-const" type="number" min="0" max="20" step="0.5" value="1.0" />
+          </div>
+          <div>
+            <label for="inst-edm-ppm">EDM Prop (ppm)</label>
+            <input id="inst-edm-ppm" type="number" min="0" max="30" step="0.5" value="1.5" />
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div>
+            <label for="inst-cent-inst">Inst Centering (mm)</label>
+            <input id="inst-cent-inst" type="number" min="0" max="15" step="0.1" value="1.5" />
+          </div>
+          <div>
+            <label for="inst-cent-tgt">Prism Centering (mm)</label>
+            <input id="inst-cent-tgt" type="number" min="0" max="15" step="0.1" value="1.5" />
+          </div>
+        </div>
+
+        <label class="chk-row">
+          <input id="inst-forced-chk" type="checkbox" /> Global Forced Centering Pillars/Tribrachs (0.2 mm)
+        </label>
+      </section>
+
+      <!-- 3. HK Starting & Closing Station + Reference Object (RO) Setup -->
+      <section class="cfg-card">
+        <h2 class="cfg-title">
+          <span>3. Starting &amp; Closing RO Setup</span>
+          <button type="button" class="help-q-btn" data-help-toggle="step3" title="Help: Defining Starting & Closing Known Stations & ROs">?</button>
+        </h2>
+        <div id="help-step3" class="help-callout hidden">
+          <strong>Hong Kong Starting &amp; Closing RO Practice:</strong>
+          <ul>
+            <li><strong>START Station (Indigo):</strong> Standard HK practice observes <strong>2 known ROs</strong> at the starting station to verify neither the origin nor backsight marks were disturbed.</li>
+            <li><strong>CLOSING Station (Amber):</strong> Can close on another known station observing <strong>either 2 ROs or 1 RO</strong> (choose policy below), or loop back to START.</li>
+            <li><strong>Easy Assignment:</strong> Click <code>🎯 +RO</code> (or tap any SMO station on the map) and choose <code>RO → START</code> or <code>RO → CLOSE</code>. One distant Trig can be shared by both!</li>
+          </ul>
+        </div>
+
+        <!-- STARTING KNOWN STATION & START ROs -->
+        <div class="ro-setup-box start-box">
+          <div class="ro-setup-head">
+            <span>▲ START Known Station</span>
+            <span id="start-ro-status-badge" class="badge status-pass">✓ 2 ROs</span>
+          </div>
+          <div class="ro-picker-row">
+            <select id="start-stn-select" title="Starting Known Station"></select>
+            <button id="btn-pick-start-stn" type="button" class="btn-xs" title="Pick Starting Station on Map">🎯 Pick</button>
+          </div>
+          <div id="start-ros-list" class="ro-slots-list"></div>
+          <div class="ro-picker-row">
+            <select id="add-start-ro-select"></select>
+            <button id="btn-pick-start-ro" type="button" class="btn-xs btn-ro-start" title="Click SMO or Map point to add Start RO">🎯 +RO</button>
+          </div>
+        </div>
+
+        <!-- CLOSING KNOWN STATION & CLOSING ROs (Supports 2 ROs or 1 RO) -->
+        <div class="ro-setup-box close-box" style="margin-top: 8px;">
+          <div class="ro-setup-head">
+            <span>🏁 CLOSING Known Station</span>
+            <span id="close-ro-status-badge" class="badge status-pass">✓ 2 ROs</span>
+          </div>
+          <div class="ro-picker-row">
+            <select id="close-stn-select" title="Closing Known Station"></select>
+            <button id="btn-pick-close-stn" type="button" class="btn-xs" title="Pick Closing Station on Map">🎯 Pick</button>
+          </div>
+
+          <div id="close-ros-section">
+            <div class="form-row" style="margin: 5px 0;">
+              <label for="close-ro-policy-select">Closing RO Requirement</label>
+              <select id="close-ro-policy-select">
+                <option value="1_or_2">1 or 2 Closing ROs (HK Flexible)</option>
+                <option value="2_strict">Require 2 Closing ROs (Full Check)</option>
+              </select>
+            </div>
+            <div id="close-ros-list" class="ro-slots-list"></div>
+            <div class="ro-picker-row">
+              <select id="add-close-ro-select"></select>
+              <button id="btn-pick-close-ro" type="button" class="btn-xs btn-ro-close" title="Click SMO or Map point to add Closing RO">🎯 +RO</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Topology, Standards & Ellipse Exaggeration -->
+      <section class="cfg-card">
+        <h2 class="cfg-title">
+          <span>4. Topology &amp; Target Standard</span>
+          <button type="button" class="help-q-btn" data-help-toggle="step4" title="Help: How to tighten or loosen traverse requirements">?</button>
+        </h2>
+        <div id="help-step4" class="help-callout hidden">
+          <strong>How to Tighten vs. Loosen Requirements:</strong>
+          <ul>
+            <li><strong>To TIGHTEN (Stricter):</strong> Lower <code>Max a_max</code> (e.g. <code>15 → 8 mm</code>), raise <code>Min Rel</code> denominator (e.g. <code>7500 → 15000</code> for 1:15,000), raise <code>Min Redund. r_min</code> (e.g. <code>0.30</code>), and use <code>95% Confidence</code>.</li>
+            <li><strong>To LOOSEN (More Relaxed):</strong> Switch preset to <em>General Topographic</em> or <em>Custom</em>, increase <code>Max a_max</code> (e.g. <code>25–35 mm</code>), lower <code>Min Rel</code> (e.g. <code>5000</code>), or lower <code>r_min</code> (<code>0.15</code>).</li>
+            <li><strong>HK Cap. 473 CoP v5:</strong> Enforces closed traverses, angular misclosure <code>≤ 30√n"</code>, and linear misclosure <code>≤ (10 + 2S/15) mm</code>.</li>
+            <li><strong>Ellipse Exaggeration Slider:</strong> Visual zoom multiplier on canvas only — does <em>not</em> change Pass/Fail math.</li>
+          </ul>
+          <a href="#" class="help-more-link" data-open-guide-tab="tolerances">Detailed tolerance guide →</a>
+        </div>
+        <div class="form-row">
+          <label for="intended-topology-select">Planned Traverse Type</label>
+          <select id="intended-topology-select">
+            <option value="closed_link">Closed Link Traverse (Start → Close)</option>
+            <option value="closed_loop">Closed Loop Traverse (Start → Start)</option>
+            <option value="braced">Braced / Cross-Tied Network</option>
+            <option value="open">Open / Hanging Traverse (Not for Submission)</option>
+          </select>
+        </div>
+
+        <label class="chk-row">
+          <input id="req-two-start-ro-chk" type="checkbox" checked /> Require 2 ROs at Starting Known Station
+        </label>
+
+        <div class="form-row" style="margin-top:6px;">
+          <label for="standard-preset-select">Statutory / Project Tolerance</label>
+          <select id="standard-preset-select">
+            <option value="hk_cap473_v5">HK Cap. 473 CoP (5th Edition)</option>
+            <option value="engineering_1st">High-Precision Engineering (10 mm / 1:15k)</option>
+            <option value="topographic_general">General Topographic (25 mm / 1:5k)</option>
+            <option value="custom">Custom Tolerance Limits</option>
+          </select>
+        </div>
+
+        <div class="form-grid-2">
+          <div>
+            <label for="std-amax-input">Max a_max (mm)</label>
+            <input id="std-amax-input" type="number" min="1" max="200" step="1" value="15" />
+          </div>
+          <div>
+            <label for="std-rel-input">Min Rel (1 : X)</label>
+            <input id="std-rel-input" type="number" min="1000" max="100000" step="500" value="7500" />
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div>
+            <label for="std-minr-input">Min Redund. r_min</label>
+            <input id="std-minr-input" type="number" min="0.05" max="0.9" step="0.05" value="0.20" />
+          </div>
+          <div>
+            <label for="std-shortleg-input">Short Leg &lt; (m)</label>
+            <input id="std-shortleg-input" type="number" min="5" max="100" step="5" value="20" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label for="confidence-level-select">Error Ellipse Confidence</label>
+          <select id="confidence-level-select">
+            <option value="95">95% 2D Confidence (k = 2.448σ)</option>
+            <option value="1sigma">1σ Standard Ellipse (k = 1.000σ)</option>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <label for="ellipse-scale-slider">Ellipse Exaggeration: <strong id="ellipse-scale-val" class="mono">1500×</strong></label>
+          <input id="ellipse-scale-slider" type="range" min="100" max="5000" step="100" value="1500" />
+        </div>
+      </section>
+    </aside>
+
+    <!-- CENTER WORKSPACE: Interactive Canvas + Bottom Coordinate/SMO Drawer -->
+    <section class="center-column">
+      <div class="canvas-stage">
+        <div class="canvas-hud-top">
+          <!-- Interaction Modes -->
+          <div class="canvas-tools-top">
+            <button type="button" class="tool-btn active" data-tool="select" title="Select & Drag Stations (Right-click for role/options)">↖ Select / Drag</button>
+            <button type="button" class="tool-btn" data-tool="add_chain" title="Click to drop & connect traverse chain stations">+ Add Chain Stn</button>
+            <button type="button" class="tool-btn" data-tool="add_crosstie" title="Click two stations to add a braced cross-tie">↔ Cross-Tie</button>
+            <button type="button" class="tool-btn tool-btn-cut" data-tool="disconnect_leg" title="Click any link line (or two connected stations) to disconnect link while keeping stations">✂ Disconnect Link</button>
+            <button type="button" class="tool-btn" data-quick-ro="start_ro" title="Pick a known station or SMO mark on map as RO for START Station">⊕ +Start RO</button>
+            <button type="button" class="tool-btn" data-quick-ro="close_ro" title="Pick a known station or SMO mark on map as RO for CLOSING Station">⊕ +Close RO</button>
+            <button type="button" class="tool-btn" data-tool="draw_obstacle" title="Click vertices to sketch building/LOS obstacle; double-click to close">⬠ Draw Obstacle</button>
+            <button type="button" class="tool-btn" data-tool="measure" title="Measure bearing & distance between two points">📏 Measure</button>
+          </div>
+
+          <!-- Visual Overlay Layer Pills -->
+          <div class="canvas-layers-bar">
+            <button type="button" class="layer-pill active" data-layer-toggle="showBearingsDistances">WCB & Dist</button>
+            <button type="button" class="layer-pill" data-layer-toggle="showDeflections">Deflections</button>
+            <button type="button" class="layer-pill active" data-layer-toggle="showAbsEllipses">Abs Ellipses</button>
+            <button type="button" class="layer-pill active" data-layer-toggle="showRelEllipses">Rel Ellipses</button>
+            <button type="button" class="layer-pill" data-layer-toggle="showRedundancy">Redundancy r_i</button>
+            <button type="button" class="layer-pill active" data-layer-toggle="showObstacles">Obstacles</button>
+            <button type="button" class="layer-pill active" data-layer-toggle="showGhostSnapshot">Ghost A/B</button>
+          </div>
+          <!-- Touch / Quick Action Helper Pills -->
+          <div class="canvas-touch-helpers">
+            <button id="btn-cancel-ro-pick" type="button" class="btn-xs btn-ro-start hidden">🎯 Tap map/SMO to assign · ✕ Cancel</button>
+            <button id="btn-disconnect-selected-leg" type="button" class="btn-xs danger hidden" title="Disconnect selected link (keeps stations)">✂ Disconnect Link</button>
+            <button id="btn-map-context" type="button" class="btn-xs btn-primary hidden" title="Edit selected station role, forced centering, lock, or delete">⚙ Station / Leg Options</button>
+            <button id="btn-finish-obstacle" type="button" class="btn-xs btn-primary hidden">✓ Finish Obstacle</button>
+          </div>
+        </div>
+
+        <!-- Floating Right Map Navigation & Force-Load SMO Cluster -->
+        <div class="canvas-map-controls">
+          <button id="btn-map-zoom-in" type="button" class="map-ctrl-btn" title="Zoom In (+)" aria-label="Zoom In">+</button>
+          <button id="btn-map-zoom-out" type="button" class="map-ctrl-btn" title="Zoom Out (−)" aria-label="Zoom Out">−</button>
+          <button id="btn-map-fit" type="button" class="map-ctrl-btn" title="Zoom to Fit Traverse" aria-label="Fit Traverse">⛶</button>
+          <button id="btn-map-load-smo" type="button" class="map-ctrl-btn map-smo-btn" title="Force-load SMO Geodetic Control Stations in current map view">📍 Load SMO Here</button>
+        </div>
+
+        <canvas id="traverse-canvas"></canvas>
+
+        <div class="canvas-footer-hud">
+          <span id="cursor-coords-readout" class="coords-readout">E 835710.000 m · N 817410.000 m</span>
+          <span id="map-attribution" class="map-attribution">HK1980 Local Coordinate Grid (EPSG:2326)</span>
+        </div>
+      </div>
+
+      <!-- Bi-Directional Station, Leg & SMO Geodetic Catalog Drawer -->
+      <div id="bottom-drawer" class="bottom-drawer">
+        <div class="drawer-header">
+          <div class="drawer-tabs">
+            <button type="button" data-drawer-tab="stations" class="active">Stations & Coordinates</button>
+            <button type="button" data-drawer-tab="legs">Legs & Obstacles</button>
+            <button type="button" data-drawer-tab="smo_catalog">SMO Geodetic Catalog (HK1980)</button>
+          </div>
+          <div class="drawer-toolbar">
+            <div id="station-table-actions">
+              <button id="btn-add-self-station" class="btn-xs" type="button">+ Self-Est. Station</button>
+              <button id="btn-paste-csv" class="btn-xs" type="button">📋 Paste CSV</button>
+            </div>
+            <div id="smo-filter-wrap" class="hidden">
+              <input id="smo-table-filter" type="text" placeholder="Filter SMO # or Locality…" style="width:175px; padding:2px 7px;" />
+            </div>
+            <button id="btn-toggle-drawer" class="btn-xs" type="button" title="Collapse / Expand Table">▾ Table</button>
+          </div>
+        </div>
+        <div id="drawer-table-container" class="drawer-body"></div>
+      </div>
+    </section>
+
+    <!-- RIGHT SIDEBAR: Real-Time LSA KPIs, Diagnostics, Advisor & Design A/B Snapshots -->
+    <aside class="sidebar-right">
+      <div id="smo-diff-banner" class="hidden"></div>
+
+      <!-- Top 4 KPI Cards -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-lbl">Standard Check</div>
+          <span id="kpi-overall-badge" class="kpi-badge status-pass">PASS</span>
+          <div id="kpi-detected-topo" class="kpi-sub">Closed Link Traverse</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-lbl">Max Semi-Major a_max</div>
+          <div id="kpi-amax" class="kpi-val">—</div>
+          <div id="kpi-amax-sub" class="kpi-sub">—</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-lbl">Min Redundancy r_min</div>
+          <div id="kpi-rmin" class="kpi-val">—</div>
+          <div id="kpi-rmin-sub" class="kpi-sub">—</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-lbl">Chain Length & Rel.</div>
+          <div id="kpi-length" class="kpi-val">—</div>
+          <div id="kpi-length-sub" class="kpi-sub">—</div>
+        </div>
+      </div>
+
+      <!-- Analytics Tabs -->
+      <div class="right-tabs">
+        <button type="button" data-right-tab="diagnostics" class="active">Diagnostics</button>
+        <button type="button" data-right-tab="snapshots">Design A / B</button>
+        <button type="button" data-right-tab="observations">r_i & MDB</button>
+      </div>
+
+      <!-- Tab 1: Error Budget, Standards Compliance, Warnings & What-If Advisor -->
+      <div id="rtab-diagnostics" style="display:flex; flex-direction:column; gap:8px;">
+        <section class="cfg-card">
+          <h3 class="cfg-title">
+            <span>Error Budget (Worst Station)</span>
+            <button type="button" class="help-q-btn" data-help-toggle="budget" title="Help: How to interpret the Error Budget bar">?</button>
+          </h3>
+          <div id="help-budget" class="help-callout hidden">
+            Splits the worst station's variance into 100%: if <strong>Centering</strong> dominates (&gt;40%), use Forced Centering or lengthen short legs; if <strong>Angle</strong> dominates, add Rounds or use a 1" TS; if <strong>EDM</strong> dominates, add reciprocal ties or soften sharp bends.
+          </div>
+          <div id="error-budget-box"></div>
+        </section>
+
+        <section class="cfg-card">
+          <h3 class="cfg-title">
+            <span>Compliance Checks</span>
+            <button type="button" class="help-q-btn" data-help-toggle="checks" title="Help: Green / Amber / Red Pass-Fail rules">?</button>
+          </h3>
+          <div id="help-checks" class="help-callout hidden">
+            <strong>Green (PASS):</strong> Within limit. <strong>Amber (WARN):</strong> Within 85–100% of limit or minor advisory (e.g. short leg &lt;20 m). <strong>Red (FAIL):</strong> Exceeds tolerance, open traverse under Cap. 473, or sightline blocked by an obstacle.
+          </div>
+          <div id="compliance-checks-list"></div>
+        </section>
+
+        <section class="cfg-card">
+          <h3 class="cfg-title">
+            <span>Geometry &amp; Blunder Warnings</span>
+            <button type="button" class="help-q-btn" data-help-toggle="warnings" title="Help: Short legs, leg ratios, sharp bends & blocked LOS">?</button>
+          </h3>
+          <div id="help-warnings" class="help-callout hidden">
+            Flags short legs (where centering error spikes), adjacent leg ratios &gt;1:3 (short backsight to long foresight), sharp hairpin bends, open hanging spurs, and sightlines crossing drawn building obstacles.
+          </div>
+          <div id="diagnostics-warnings-list"></div>
+        </section>
+
+        <section class="cfg-card">
+          <h3 class="cfg-title">
+            <span>What-If Optimization Advisor</span>
+            <button type="button" class="help-q-btn" data-help-toggle="advisor" title="Help: Automated counterfactual simulations">?</button>
+          </h3>
+          <div id="help-advisor" class="help-callout hidden">
+            Automatically simulates candidate improvements (Forced Centering, doubling rounds, or adding an unblocked cross-tie) and ranks them by % reduction in <code>a_max</code>. Click <strong>Apply</strong> to test instantly (<code>Ctrl/Cmd+Z</code> to Undo).
+          </div>
+          <div id="whatif-advisor-list"></div>
+        </section>
+      </div>
+
+      <!-- Tab 2: Snapshots (Design A vs. Design B) -->
+      <div id="rtab-snapshots" class="hidden" style="display:flex; flex-direction:column; gap:8px;">
+        <section class="cfg-card">
+          <h3 class="cfg-title">
+            <span>Save &amp; Compare Design Snapshot</span>
+            <button type="button" class="help-q-btn" data-help-toggle="snapshots" title="Help: Design A vs. Design B ghost comparison">?</button>
+          </h3>
+          <div id="help-snapshots" class="help-callout hidden">
+            Save your baseline as <strong>Design A</strong>, then disconnect/reconnect links, add a cross-tie, or toggle Forced Centering. Design A's old ellipses remain visible as purple dashed ghosts on the map alongside a live KPI Delta table.
+          </div>
+          <div style="display:flex; gap:5px; margin-bottom:8px;">
+            <input id="snapshot-name-input" type="text" placeholder="e.g., Design A (Before Cross-Tie)" />
+            <button id="btn-save-snapshot" class="btn-xs btn-primary" type="button">Save</button>
+          </div>
+          <div id="snapshots-list"></div>
+          <div id="snapshot-delta-box"></div>
+        </section>
+      </div>
+
+      <!-- Tab 3: Observation Redundancy (r_i) & Minimal Detectable Blunder (MDB) -->
+      <div id="rtab-observations" class="hidden">
+        <section class="cfg-card">
+          <h3 class="cfg-title">
+            <span>Internal &amp; External Reliability</span>
+            <button type="button" class="help-q-btn" data-help-toggle="reliability" title="Help: Local redundancy r_i and Minimal Detectable Blunder (MDB)">?</button>
+          </h3>
+          <div id="help-reliability" class="help-callout hidden">
+            <ul>
+              <li><strong>r_i (0 to 1):</strong> Blunder-check strength of each observation. <code>r_i &lt; 0.15</code> means a gross error could hide undetected; add a cross-tie or closing RO to raise <code>r_i</code>.</li>
+              <li><strong>MDB:</strong> Smallest field blunder detectable at 80% statistical power (α = 0.1%).</li>
+              <li><strong>Ext. Shift:</strong> Max coordinate distortion (mm) an undetected MDB would cause on your stations.</li>
+            </ul>
+          </div>
+          <div id="obs-reliability-list"></div>
+        </section>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Mobile & Tablet Bottom Workspace Switcher (Shown on screens <= 1024px) -->
+  <nav id="mobile-nav-bar" class="mobile-nav-bar" aria-label="Mobile Workspace Navigation">
+    <button type="button" data-mobile-pane="map" class="active">🗺 Map</button>
+    <button type="button" data-mobile-pane="setup">⚙ Setup</button>
+    <button type="button" data-mobile-pane="analysis">📊 Analysis</button>
+    <button type="button" data-mobile-pane="table">📋 Stations / SMO</button>
+  </nav>
+
+  <!-- Right-Click Station / Leg Context Menu -->
+  <div id="canvas-context-menu" class="floating-menu hidden"></div>
+
+  <!-- SMO Geodetic Station Inspector & Adoption Popover -->
+  <div id="smo-station-popover" class="smo-popover hidden"></div>
+
+  <!-- Comprehensive User Guide & Parameter Reference Modal -->
+  <div id="user-guide-modal" class="modal-backdrop hidden">
+    <div class="modal-card guide-modal-card">
+      <div class="modal-head">
+        <strong>📖 Traverse Design &amp; Pre-Analysis Studio — User Guide &amp; Guidelines</strong>
+        <button id="btn-close-guide-modal" class="btn-xs" type="button">✕ Close</button>
+      </div>
+      <div class="guide-tabs-bar">
+        <button type="button" class="active" data-guide-tab="workflow">1. Step-by-Step Workflow</button>
+        <button type="button" data-guide-tab="numbers">2. Effect of Modifying Numbers</button>
+        <button type="button" data-guide-tab="tolerances">3. Tighten vs. Loosen Requirements</button>
+        <button type="button" data-guide-tab="controls">4. Map, Disconnect &amp; Touch Controls</button>
+      </div>
+      <div class="modal-body guide-body">
+        <!-- Pane 1: Workflow -->
+        <div data-guide-pane="workflow">
+          <h4>Recommended 5-Step Traverse Pre-Analysis Workflow</h4>
+          <ol class="guide-steps-list">
+            <li>
+              <strong>Select Map &amp; Control Source Mode (Top Bar &amp; Step 1):</strong>
+              Use <em>Hybrid (SMO + Self)</em> or <em>SMO Geodetic</em> to view official Hong Kong SMO Trigs (<span style="color:#ff2a55">Red ▲</span>), USMs/Traverse marks (<span style="color:#00e5ff">Aqua □</span>), and Bench Marks (<span style="color:#d946ef">Magenta ◇</span>) over live LandsD maps. Pan to your site and tap <strong>📍 Load SMO Here</strong> if needed, or switch to <em>Self-Established</em> for local site grids.
+            </li>
+            <li>
+              <strong>Define START &amp; CLOSING Stations + ROs (Step 3):</strong>
+              Click any SMO mark (or use <code>🎯 Pick</code> in Step 3) to designate your <strong>▲ START Station</strong> and attach <strong>2 known Start ROs</strong> (indigo dashed rays). Then designate your <strong>🏁 CLOSING Station</strong> and attach <strong>2 Closing ROs or 1 Closing RO</strong> (amber-gold dashed rays)—or choose <em>Same as START</em> for a closed loop.
+            </li>
+            <li>
+              <strong>Sketch, Re-Route &amp; Disconnect Traverse Links on Canvas:</strong>
+              Use <strong>+ Add Chain Stn</strong> to drop intermediate traverse stations and <strong>↔ Cross-Tie</strong> to brace weak loops. Need to modify the network topology? Select <strong>✂ Disconnect Link</strong> and click/tap any leg (or right-click a station → <em>✂ Disconnect Link ↔ …</em>) to sever links while keeping stations intact, then reconnect in your new order. Sketch building footprints with <strong>⬠ Draw Obstacle</strong> to auto-flag blocked sightlines in red.
+            </li>
+            <li>
+              <strong>Set Instrument &amp; Error Budget (Step 2):</strong>
+              Pick a Total Station preset (e.g., <em>Leica TS16 3"</em>) and adjust rounds or centering. Watch the 95% absolute (station) and relative (mid-leg) error ellipses update live as you drag stations!
+            </li>
+            <li>
+              <strong>Compare Snapshots &amp; Export Field Schedule:</strong>
+              Save <em>Design A</em> under the <strong>Design A / B</strong> tab, apply a recommendation from the <strong>What-If Optimization Advisor</strong> (e.g., Forced Centering on a short corner leg or adding a cross-tie), verify all checks turn <strong>PASS</strong>, and export your printable <strong>HTML/PDF Report &amp; Field Observation Schedule</strong>, <strong>CSV/JSON</strong>, or <strong>AutoCAD DXF</strong>.
+            </li>
+          </ol>
+        </div>
+
+        <!-- Pane 2: Effect of Modifying Numbers -->
+        <div data-guide-pane="numbers" class="hidden">
+          <h4>What Happens When You Modify Each Number?</h4>
+          <table class="mini-table guide-table">
+            <thead>
+              <tr>
+                <th>Parameter</th>
+                <th>When You DECREASE Value (↓)</th>
+                <th>When You INCREASE Value (↑)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1-Set Dir σ_dir (")</strong><br><span class="muted-note">ISO 17123-3 pointing/reading</span></td>
+                <td>Shrinks transverse (sideways) error ellipses, especially on long legs (&gt;80 m); lowers predicted angular misclosure.</td>
+                <td>Enlarges lateral error ellipses perpendicular to traverse direction; increases angular % in Error Budget.</td>
+              </tr>
+              <tr>
+                <td><strong>Rounds / Sets (n)</strong></td>
+                <td>Fewer sets (e.g. <code>1</code>) increases random pointing &amp; EDM reading variance.</td>
+                <td>Divides angular pointing &amp; EDM noise by <code>√n</code>. <strong>Note:</strong> Has zero effect on tripod centering error!</td>
+              </tr>
+              <tr>
+                <td><strong>EDM Const (mm) &amp; Prop (ppm)</strong></td>
+                <td>Tightens longitudinal (along-leg) error ellipses and improves predicted linear misclosure.</td>
+                <td>Stretches ellipses along the traverse line; couples into lateral error at sharp 90° bends.</td>
+              </tr>
+              <tr>
+                <td><strong>Inst &amp; Prism Centering (mm)</strong></td>
+                <td>Dramatically reduces angular error on <strong>short legs (&lt;30 m)</strong> and straight 180° lines.</td>
+                <td>Rapidly blows up angular uncertainty (proportional to <code>1 / LegLength</code>), turning short legs Amber/Red.</td>
+              </tr>
+              <tr>
+                <td><strong>Forced Centering (0.2 mm)</strong></td>
+                <td><em>Unchecked:</em> Uses tripod/optical plummet centering (typically 1.5–2.0 mm).</td>
+                <td><em>Checked:</em> Locks centering to 0.2 mm (pillar / fixed tribrach)—best cure for short-leg bottlenecks.</td>
+              </tr>
+              <tr>
+                <td><strong>Weighted Control Prior σ (mm)</strong></td>
+                <td>Approaches error-free datum (<code>Strictly Fixed = 0 mm</code>).</td>
+                <td>Propagates realistic control mark uncertainty into nearby traverse ellipses and relative ratios.</td>
+              </tr>
+              <tr>
+                <td><strong>Ellipse Exaggeration (100×–5000×)</strong></td>
+                <td>Draws smaller ellipses on screen to reduce visual clutter. <em>(No effect on LSA math or Pass/Fail.)</em></td>
+                <td>Magnifies ellipses visually on the map so orientation and aspect ratio are easy to inspect.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pane 3: Tighten vs Loosen -->
+        <div data-guide-pane="tolerances" class="hidden">
+          <h4>How to Tighten vs. Loosen Traverse Requirements (Step 4)</h4>
+          <div class="guide-2col">
+            <div class="guide-box tighten-box">
+              <h5>🔒 To TIGHTEN Requirements (High-Precision / Statutory)</h5>
+              <ul>
+                <li><strong>Standard Preset:</strong> Select <em>HK Cap. 473 CoP (5th Edition)</em> for cadastral boundary surveys or <em>High-Precision Engineering (10 mm / 1:15k)</em> for deformation/tunnel control.</li>
+                <li><strong>Lower <code>Max a_max (mm)</code>:</strong> e.g. reduce from <code>15 mm</code> → <code>8 mm</code> or <code>5 mm</code> so any station exceeding that 95% semi-major axis flags Red.</li>
+                <li><strong>Increase <code>Min Rel (1 : X)</code>:</strong> e.g. raise from <code>7500</code> → <code>15000</code> or <code>20000</code> (meaning relative error between adjacent stations must be ≤ 1:20,000).</li>
+                <li><strong>Increase <code>Min Redund. r_min</code>:</strong> e.g. raise from <code>0.20</code> → <code>0.35</code> to force braced cross-ties and strong blunder detection.</li>
+                <li><strong>Require 2 ROs at Start &amp; Close:</strong> Check <em>Require 2 ROs at Starting Known Station</em> and set Closing RO Policy to <em>Require 2 Closing ROs</em>.</li>
+              </ul>
+            </div>
+            <div class="guide-box loosen-box">
+              <h5>🔓 To LOOSEN Requirements (Topographic / Reconnaissance)</h5>
+              <ul>
+                <li><strong>Standard Preset:</strong> Switch to <em>General Topographic (25 mm / 1:5k)</em> or <em>Custom Tolerance Limits</em> (disables strict Cap. 473 misclosure formulas if not doing boundary submission).</li>
+                <li><strong>Raise <code>Max a_max (mm)</code>:</strong> e.g. increase from <code>15 mm</code> → <code>25 mm</code> or <code>40 mm</code>.</li>
+                <li><strong>Lower <code>Min Rel (1 : X)</code>:</strong> e.g. reduce denominator from <code>7500</code> → <code>5000</code> (1:5,000) or <code>3000</code> (1:3,000).</li>
+                <li><strong>Lower <code>Min Redund. r_min</code>:</strong> e.g. lower to <code>0.10–0.15</code> for simple single-chain traverses without cross-ties.</li>
+                <li><strong>Lower <code>Short Leg &lt; (m)</code>:</strong> e.g. reduce from <code>20 m</code> → <code>10 m</code> if working inside tight indoor/urban corridors where short legs are unavoidable.</li>
+                <li><strong>Closing RO Policy:</strong> Set to <em>1 or 2 Closing ROs (HK Flexible)</em> when closing onto a station with only 1 visible RO.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pane 4: Controls & Disconnect -->
+        <div data-guide-pane="controls" class="hidden">
+          <h4>Map Editing, Link Disconnection &amp; Mobile/Tablet Gestures</h4>
+          <ul class="guide-steps-list">
+            <li><strong>✂ Disconnecting Links Between Stations (3 Easy Ways):</strong>
+              <br>1. Click <strong>✂ Disconnect Link</strong> in the top canvas toolbar, then click/tap directly on any glowing red link line (or click two connected stations one after another) to sever that link while keeping both stations on the map.
+              <br>2. In <em>↖ Select / Drag</em> mode, click/tap a link line and press <strong>✂ Disconnect Link</strong> (or <code>Delete</code> / <code>Backspace</code>).
+              <br>3. Right-click any station (or tap <strong>⚙ Station Options</strong> on mobile/tablet) and choose <strong>✂ Disconnect Link ↔ [Neighbor]</strong> or <strong>✂ Disconnect All Links</strong>.
+            </li>
+            <li><strong>Reconnecting Stations:</strong> Use <strong>+ Add Chain Stn</strong> (click Station A then Station B for a primary traverse leg) or <strong>↔ Cross-Tie</strong> (for a braced network tie).</li>
+            <li><strong>Desktop Shortcuts:</strong> <code>Mouse Wheel</code> (or on-map <code>+</code> / <code>−</code>) to zoom · <code>Drag Empty Map</code> or <code>Space + Drag</code> to pan · <code>Right-Click</code> station or leg for role/EDM/forced-centering menu · <code>Ctrl/Cmd + Z</code> to Undo · <code>Esc</code> to cancel active tool.</li>
+            <li><strong>Mobile &amp; Tablet Touch:</strong> <code>2-Finger Pinch</code> to zoom/pan · <code>1-Finger Drag</code> to move unlocked stations or pan map · <code>Long-Press (0.5 s)</code> or tap <code>⚙ Station / Leg Options</code> to edit roles or disconnect links · Use the bottom 4-tab bar (<code>🗺 Map</code>, <code>⚙ Setup</code>, <code>📊 Analysis</code>, <code>📋 Stations / SMO</code>) to switch panels.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live APIs & Data Sources Management Modal -->
+  <div id="api-settings-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <strong>Live Hong Kong Geospatial APIs & Offline Sync Settings</strong>
+        <button id="btn-close-api-modal" class="btn-xs" type="button">✕ Close</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted-note" style="margin-top:0;">
+          All LSA calculations run locally in your browser. When connected to the internet, map tiles and SMO Geodetic Section control stations stream automatically and cache locally in IndexedDB. You can test live reachability or update any endpoint URL below without code changes.
+        </p>
+        <div id="api-endpoints-list"></div>
+      </div>
+      <div class="modal-foot">
+        <div style="display:flex; gap:6px;">
+          <button id="btn-reset-api-defaults" class="btn-xs" type="button">Reset Default URLs</button>
+          <button id="btn-clear-all-caches" class="btn-xs danger" type="button">Clear Local Cache & Force Sync</button>
+        </div>
+        <button id="btn-probe-all-apis" class="btn btn-primary" type="button">⚡ Test All Live APIs</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Stack -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Dedicated Printable Design Report Container (visible only in @media print) -->
+  <div id="print-report-root"></div>
+
+  <script defer src="./dist/app.bundle.js"></script>
+</body>
+</html>

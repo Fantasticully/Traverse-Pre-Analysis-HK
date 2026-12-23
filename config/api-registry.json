@@ -1,0 +1,83 @@
+{
+  "version": "1.1.0",
+  "lastUpdated": "2026-12-22",
+  "refreshPolicy": {
+    "csdiTtlMinutes": 60,
+    "tileCacheMaxEntries": 800,
+    "requestTimeoutMs": 8000,
+    "viewportDebounceMs": 280,
+    "healthCheckIntervalMs": 45000
+  },
+  "endpoints": {
+    "landsdBasemap": {
+      "name": "HK LandsD Topographic Basemap",
+      "urlTemplate": "https://mapapi.hkmapservice.gov.hk/gs/api/v1.0.0/xyz/basemap/{sr}/{z}/{x}/{y}.png",
+      "defaultSr": "WGS84",
+      "supportedSr": ["WGS84", "HK80"],
+      "minZoom": 10,
+      "maxZoom": 20,
+      "attribution": "© Map from Lands Department, HKSAR",
+      "enabled": true
+    },
+    "landsdImagery": {
+      "name": "HK LandsD Aerial Imagery",
+      "urlTemplate": "https://mapapi.hkmapservice.gov.hk/gs/api/v1.0.0/xyz/imagery/{sr}/{z}/{x}/{y}.png",
+      "defaultSr": "WGS84",
+      "supportedSr": ["WGS84", "HK80"],
+      "minZoom": 10,
+      "maxZoom": 20,
+      "attribution": "© Aerial Photograph from Lands Department, HKSAR",
+      "enabled": true
+    },
+    "landsdLabels": {
+      "name": "HK LandsD Map Labels Overlay",
+      "urlTemplate": "https://mapapi.hkmapservice.gov.hk/gs/api/v1.0.0/xyz/label/hk/{lang}/{sr}/{z}/{x}/{y}.png",
+      "defaultLang": "en",
+      "supportedLang": ["en", "tc", "sc"],
+      "defaultSr": "WGS84",
+      "minZoom": 10,
+      "maxZoom": 20,
+      "attribution": "© Lands Department, HKSAR",
+      "enabled": true
+    },
+    "osmBasemap": {
+      "name": "OpenStreetMap Standard (Fallback)",
+      "urlTemplate": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+      "minZoom": 2,
+      "maxZoom": 19,
+      "attribution": "© OpenStreetMap contributors",
+      "enabled": true
+    },
+    "csdiGeodeticWfs": {
+      "name": "SMO Geodetic Survey Control Station Database (Trig / Traverse / USM / BM)",
+      "featureServerUrl": "https://portal.csdi.gov.hk/server/rest/services/common/landsd_rcd_1637226129981_91080/FeatureServer",
+      "restUrl": "https://portal.csdi.gov.hk/server/rest/services/common/landsd_rcd_1637226129981_91080/MapServer",
+      "wfsUrl": "https://portal.csdi.gov.hk/server/services/common/landsd_rcd_1637226129981_91080/MapServer/WFSServer",
+      "layers": {
+        "trig": { "wfsTypeName": "csdi:Trig_point", "restLayerId": 0, "label": "Trigonometrical Stations" },
+        "traverse": { "wfsTypeName": "csdi:Traverse_point", "restLayerId": 1, "label": "Traverse Stations & USMs (Main/Minor)" },
+        "bm": { "wfsTypeName": "csdi:BM_point", "restLayerId": 2, "label": "Bench Marks & Levelled USMs" }
+      },
+      "enabled": true
+    },
+    "smoSatRefCsv": {
+      "name": "SMO SatRef Reference Stations CSV",
+      "url": "https://www.geodetic.gov.hk/common/data/pdf/SatRef_Coord.csv",
+      "enabled": true
+    },
+    "landsdLocationSearch": {
+      "name": "HK LandsD Location Search API",
+      "urlTemplate": "https://www.map.gov.hk/gs/api/v1.0.0/locationSearch?q={query}",
+      "enabled": true
+    },
+    "smoTransformApi": {
+      "name": "SMO Geodetic Coordinate Transformation API",
+      "url": "https://www.geodetic.gov.hk/transform/v2/",
+      "enabled": true
+    },
+    "smoStationPortal": {
+      "name": "SMO Geodetic Control Station Summary Portal",
+      "url": "https://www.geodetic.gov.hk/en/gi/control_station.htm"
+    }
+  }
+}
